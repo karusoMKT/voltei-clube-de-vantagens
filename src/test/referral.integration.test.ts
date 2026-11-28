@@ -99,6 +99,11 @@ describe.skipIf(!live)("indicação universal paga na primeira compra global", (
   it("bloqueia autoindicação", async () => {
     expect((await referrer.rpc("aceitar_indicacao", { _code: code })).error?.message).toMatch(/próprio convite/);
   });
+  it("código universal não pode ser alterado nem por uma edição privilegiada", async () => {
+    const result = await admin.from("customer_invite_codes").update({ code: otherCode }).eq("customer_id", referrerId);
+    expect(result.error?.message).toMatch(/não pode ser alterado/);
+    expect((await referrer.rpc("meu_codigo_indicacao", {})).data).toBe(code);
+  });
   it("vínculo global é idempotente e não permite trocar o indicador", async () => {
     expect((await invitee.rpc("aceitar_indicacao", { _code: code })).error).toBeNull();
     expect((await invitee.rpc("aceitar_indicacao", { _code: code })).error).toBeNull();
@@ -141,4 +146,22 @@ describe.skipIf(!live)("indicação universal paga na primeira compra global", (
     const { data: after } = await admin.from("profiles").select("first_purchase_at").eq("id", inviteeId).single();
     expect(after?.first_purchase_at).toBe(before?.first_purchase_at);
   });
+  it("remover o histórico de compras não libera reuso do convite", async () => {
+    expect((await admin.from("transactions").delete().eq("customer_id", inviteeId)).error).toBeNull();
+    expect((await invitee.rpc("aceitar_indicacao", { _code: code })).error?.message).toMatch(/ainda não comprou no Voltei/);
+  });
+  it("compras simultâneas em lojas diferentes pagam uma única indicação", async () => {
+    const fresh = await user("6");
+    for (const id of companies) expect((await fresh.c.rpc("participar_clube", { _company_id: id })).error).toBeNull();
+    expect((await fresh.c.rpc("aceitar_indicacao", { _code: code })).error).toBeNull();
+    const purchases = await Promise.all(cashiers.map((cashier, index) => cashier.rpc("lancar_compra", {
+      _company_id: company(index), _customer_id: fresh.id, _valor_em_reais: 10,
+    })));
+    expect(purchases.map((p) => p.error)).toEqual([null, null]);
+    const { data: completed } = await admin.from("referrals").select("company_id,points_awarded").eq("referred_id", fresh.id).single();
+    expect(completed?.points_awarded).toBe(completed?.company_id === company(0) ? 50 : 80);
+    const { data: payouts } = await admin.from("transactions").select("company_id,points").eq("customer_id", referrerId).eq("type", "indicacao");
+    expect(payouts).toHaveLength(2); // uma pelo primeiro convidado, uma pelo novo convidado concorrente
+    expect(payouts?.filter((p) => p.company_id === company(1)).reduce((sum, p) => sum + p.points, 0)).toBe(completed?.company_id === company(1) ? 80 : 0);
+  }, 20000);
 });
