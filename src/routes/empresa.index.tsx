@@ -6,9 +6,9 @@ export const Route = createFileRoute("/empresa/")({
     meta: [
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { title: "Caixa · Voltei" },
+      { title: "Caixa da loja · Voltei" },
       { name: "description", content: "Lance compras e dê pontos aos clientes." },
-      { property: "og:title", content: "Caixa · Voltei" },
+      { property: "og:title", content: "Caixa da loja · Voltei" },
       { property: "og:description", content: "Lance compras e dê pontos aos clientes." },
     ],
   }),
