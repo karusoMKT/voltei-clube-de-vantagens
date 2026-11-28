@@ -1,0 +1,2 @@
+ALTER TABLE public.satisfaction_responses DROP CONSTRAINT satisfaction_responses_points_awarded_check;
+ALTER TABLE public.satisfaction_responses ADD CONSTRAINT satisfaction_responses_points_awarded_check CHECK (points_awarded>=0);

@@ -71,12 +71,19 @@ describe.skipIf(!live)("pontos configurados por loja", () => {
   }, 60000);
   afterAll(async () => {
     if (!admin) return;
+    for (const id of stores) {
+      for (const table of ["referrals", "photo_submissions", "satisfaction_responses", "transactions", "memberships"]) {
+        const result = await admin.from(table).delete().eq("company_id", id);
+        if (result.error) throw result.error;
+      }
+    }
     for (const id of users) {
       for (const table of ["referrals", "photo_submissions", "satisfaction_responses", "transactions", "memberships"]) {
         await admin.from(table).delete().eq(table === "referrals" ? "referred_id" : "customer_id", id);
       }
       await admin.from("user_roles").delete().eq("user_id", id);
-      await admin.auth.admin.deleteUser(id);
+      const removed = await admin.auth.admin.deleteUser(id);
+      if (removed.error) throw removed.error;
     }
     for (const id of stores) await admin.from("companies").delete().eq("id", id);
   }, 60000);

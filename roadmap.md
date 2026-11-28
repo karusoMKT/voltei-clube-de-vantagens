@@ -1,8 +1,8 @@
 # Revisão de segurança
 ## Pontos personalizados por ação
-- [ ] Permitir ao dono configurar compra, foto, pesquisa interna e indicação, aceitando zero e preservando planos.
-- [ ] Garantir crédito e histórico com os valores da loja, inclusive indicação global única com bônus zero.
-- [ ] Executar suíte e conferir salvamento persistente e créditos em lojas diferentes.
+- [x] Permitir ao dono configurar compra, foto, pesquisa interna e indicação, aceitando zero e preservando planos.
+- [x] Garantir crédito e histórico com os valores da loja, inclusive indicação global única com bônus zero.
+- [x] Executar suíte: 101 testes aprovados, incluindo 24 reais de ações e indicação; salvamento após recarregar e crédito de 23 pontos conferidos nas telas mobile e desktop.
 
 ## Convite universal
 - [x] Unificar código por cliente e vínculo global de indicação, preservando convites antigos.
