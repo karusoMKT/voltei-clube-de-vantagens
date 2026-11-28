@@ -1,4 +1,9 @@
 # Revisão de segurança
+## Pontos personalizados por ação
+- [ ] Permitir ao dono configurar compra, foto, pesquisa interna e indicação, aceitando zero e preservando planos.
+- [ ] Garantir crédito e histórico com os valores da loja, inclusive indicação global única com bônus zero.
+- [ ] Executar suíte e conferir salvamento persistente e créditos em lojas diferentes.
+
 ## Convite universal
 - [x] Unificar código por cliente e vínculo global de indicação, preservando convites antigos.
 - [x] Pagar uma única vez na primeira compra global, com histórico na loja da compra.
