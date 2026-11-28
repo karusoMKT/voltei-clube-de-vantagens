@@ -675,6 +675,17 @@ export type Database = {
         Args: { _company_id: string; _points: number; _url: string }
         Returns: undefined
       }
+      salvar_pontos_acoes: {
+        Args: {
+          _company_id: string
+          _photo: number
+          _rate: number
+          _referral: number
+          _survey: number
+          _url: string
+        }
+        Returns: undefined
+      }
       salvar_regra_pontos: {
         Args: { _company_id: string; _points_per_real: number }
         Returns: undefined
