@@ -21,8 +21,13 @@ export const criarConta = createServerFn({ method: "POST" })
     }
 
     if (data.refCode) {
-      const { data: rc } = await supabaseAdmin.from("referral_codes").select("code").eq("code", data.refCode).maybeSingle();
-      if (!rc) return { ok: false, field: "refCode", message: "Não achamos esse código de convite. Confira com quem te convidou." };
+      const [{ data: universal }, { data: legacy }] = await Promise.all([
+        supabaseAdmin.from("customer_invite_codes").select("customer_id").eq("code", data.refCode).maybeSingle(),
+        supabaseAdmin.from("referral_codes").select("referrer_id").eq("code", data.refCode).maybeSingle(),
+      ]);
+      const referrerId = universal?.customer_id ?? legacy?.referrer_id;
+      const { data: role } = referrerId ? await supabaseAdmin.from("user_roles").select("role").eq("user_id", referrerId).eq("role", "cliente").maybeSingle() : { data: null };
+      if (!role) return { ok: false, field: "refCode", message: "Não achamos esse código de convite. Confira com quem te convidou." };
     }
 
     const { data: existing } = await supabaseAdmin.from("profiles").select("id").eq("phone", data.phone).maybeSingle();

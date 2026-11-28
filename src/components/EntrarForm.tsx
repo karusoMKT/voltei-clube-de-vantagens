@@ -40,7 +40,7 @@ function firstErrors(issues: { path: (string | number)[]; message: string }[]): 
 export function EntrarForm({ slug, companyName, refCode }: { slug?: string | undefined; companyName?: string | undefined; refCode?: string | undefined }) {
   const linkRef = normalizeRefCode(refCode);
   const accept = useServerFn(acceptInvite);
-  const [mode, setMode] = useState<"cadastro" | "entrada">(slug ? "cadastro" : "entrada");
+  const [mode, setMode] = useState<"cadastro" | "entrada">(slug || linkRef ? "cadastro" : "entrada");
   const [form, setForm] = useState({ fullName: "", phone: "", instagram: "", pin: "", city: "", refCode: linkRef ?? "" });
   const [errors, setErrors] = useState<Errors>({});
   const [loading, setLoading] = useState(false);

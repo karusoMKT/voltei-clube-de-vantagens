@@ -3,6 +3,7 @@ export function normalizeRefCode(value: string | null | undefined) {
   const v = (value ?? "").trim().toUpperCase();
   return /^[A-Z0-9]{8}$/.test(v) ? v : null;
 }
-export function inviteLink(origin: string, slug: string, code: string) {
-  return `${origin}/c/${encodeURIComponent(slug)}?ref=${encodeURIComponent(code)}`;
+export function inviteLink(origin: string, code: string) {
+  return `${origin}/entrar?ref=${encodeURIComponent(code)}`;
 }
+export const inviteQueryKey = (customerId: string) => ["cliente", "convite", customerId] as const;

@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { EntrarForm } from "@/components/EntrarForm";
 
 export const Route = createFileRoute("/entrar")({
+  validateSearch: (s: Record<string, unknown>): { ref?: string } => (typeof s["ref"] === "string" ? { ref: s["ref"] } : {}),
   head: () => ({
     meta: [
       { property: "og:type", content: "website" },
@@ -16,5 +17,6 @@ export const Route = createFileRoute("/entrar")({
 });
 
 function Page() {
-  return <EntrarForm />;
+  const { ref } = Route.useSearch();
+  return <EntrarForm refCode={ref} />;
 }

@@ -3,15 +3,13 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 export const getMyInvite = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => z.object({ companyId: z.string().uuid() }).parse(input))
-  .handler(async ({ data, context }) => {
-    const { data: code, error } = await context.supabase.rpc("meu_codigo_indicacao", { _company_id: data.companyId });
+  .handler(async ({ context }) => {
+    const { data: code, error } = await context.supabase.rpc("meu_codigo_indicacao", {});
     if (error) throw new Error(error.message);
-    const [{ data: company }, { data: refs }] = await Promise.all([
-      context.supabase.from("companies").select("slug,referral_points").eq("id", data.companyId).maybeSingle(),
-      context.supabase.from("referrals").select("status,points_awarded").eq("company_id", data.companyId).eq("referrer_id", context.userId),
-    ]);
-    return { code: code as string, slug: company?.slug ?? "", points: company?.referral_points ?? 0,
+    const { data: refs, error: refsError } = await context.supabase.from("referrals")
+      .select("status,points_awarded").eq("referrer_id", context.userId);
+    if (refsError) throw new Error(refsError.message);
+    return { code: code as string,
       pending: (refs ?? []).filter((r) => r.status === "pendente").length,
       done: (refs ?? []).filter((r) => r.status === "concluida").length };
   });
@@ -19,9 +17,9 @@ export const getMyInvite = createServerFn({ method: "POST" }).middleware([requir
 export const acceptInvite = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => z.object({ code: z.string().regex(/^[A-Z0-9]{8}$/) }).parse(input))
   .handler(async ({ data, context }) => {
-    const { data: companyId, error } = await context.supabase.rpc("aceitar_indicacao", { _code: data.code });
+    const { error } = await context.supabase.rpc("aceitar_indicacao", { _code: data.code });
     if (error) return { ok: false as const, message: error.message };
-    return { ok: true as const, companyId: companyId as string };
+    return { ok: true as const };
   });
 
 /** Cidades para o cadastro (lojas ativas). Dado público, só nomes de cidade. */

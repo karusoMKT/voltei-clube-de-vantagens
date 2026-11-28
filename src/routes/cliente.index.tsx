@@ -57,7 +57,7 @@ function Inicio() {
         <Empty>Você ainda não está no clube de nenhuma loja. Peça o link no balcão.</Empty>
       )}
 
-      {m && <InviteCard key={m.companyId} companyId={m.companyId} companyName={m.companyName} />}
+      <InviteCard customerId={data.profile.id} />
 
       <PartnerStores />
 

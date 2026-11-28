@@ -71,6 +71,35 @@ export type Database = {
         }
         Relationships: []
       }
+      customer_invite_codes: {
+        Row: {
+          code: string
+          created_at: string
+          customer_id: string
+          updated_at: string
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          customer_id: string
+          updated_at?: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          customer_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "customer_invite_codes_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       memberships: {
         Row: {
           company_id: string
@@ -168,6 +197,7 @@ export type Database = {
       profiles: {
         Row: {
           city: string | null
+          first_purchase_at: string | null
           full_name: string | null
           id: string
           instagram: string | null
@@ -176,6 +206,7 @@ export type Database = {
         }
         Insert: {
           city?: string | null
+          first_purchase_at?: string | null
           full_name?: string | null
           id: string
           instagram?: string | null
@@ -184,6 +215,7 @@ export type Database = {
         }
         Update: {
           city?: string | null
+          first_purchase_at?: string | null
           full_name?: string | null
           id?: string
           instagram?: string | null
@@ -282,7 +314,7 @@ export type Database = {
       }
       referrals: {
         Row: {
-          company_id: string
+          company_id: string | null
           completed_at: string | null
           created_at: string
           id: string
@@ -290,9 +322,10 @@ export type Database = {
           referred_id: string
           referrer_id: string
           status: string
+          updated_at: string
         }
         Insert: {
-          company_id: string
+          company_id?: string | null
           completed_at?: string | null
           created_at?: string
           id?: string
@@ -300,9 +333,10 @@ export type Database = {
           referred_id: string
           referrer_id: string
           status?: string
+          updated_at?: string
         }
         Update: {
-          company_id?: string
+          company_id?: string | null
           completed_at?: string | null
           created_at?: string
           id?: string
@@ -310,6 +344,7 @@ export type Database = {
           referred_id?: string
           referrer_id?: string
           status?: string
+          updated_at?: string
         }
         Relationships: [
           {
@@ -322,7 +357,7 @@ export type Database = {
           {
             foreignKeyName: "referrals_referred_id_fkey"
             columns: ["referred_id"]
-            isOneToOne: false
+            isOneToOne: true
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -623,7 +658,7 @@ export type Database = {
           state: string
         }[]
       }
-      meu_codigo_indicacao: { Args: { _company_id: string }; Returns: string }
+      meu_codigo_indicacao: { Args: { _company_id?: string }; Returns: string }
       participar_clube: { Args: { _company_id: string }; Returns: undefined }
       recusar_foto: { Args: { _submission_id: string }; Returns: undefined }
       resgatar_premio: { Args: { _reward_id: string }; Returns: string }

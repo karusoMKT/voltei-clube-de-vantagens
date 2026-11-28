@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { cityOptions, storesInCity } from "@/lib/cities";
-import { inviteLink, normalizeRefCode } from "@/lib/referral";
+import { inviteLink, inviteQueryKey, normalizeRefCode } from "@/lib/referral";
 
 describe("cidades", () => {
   it("opções incluem Ilhéus, Itabuna, Itacaré e cidades das lojas, sem duplicar acento", () => {
@@ -18,7 +18,11 @@ describe("convite", () => {
     expect(normalizeRefCode(" ab12cd34 ")).toBe("AB12CD34");
     expect(normalizeRefCode("123")).toBeNull();
   });
-  it("link aponta para o cadastro da loja com o código", () => {
-    expect(inviteLink("https://voltei.app", "sorveteria-modelo", "AB12CD34")).toBe("https://voltei.app/c/sorveteria-modelo?ref=AB12CD34");
+  it("link universal não depende do slug de uma loja", () => {
+    expect(inviteLink("https://voltei.app", "AB12CD34")).toBe("https://voltei.app/entrar?ref=AB12CD34");
+  });
+  it("cache do convite depende apenas do cliente, não da empresa selecionada", () => {
+    expect(inviteQueryKey("cliente-a")).toEqual(["cliente", "convite", "cliente-a"]);
+    expect(inviteQueryKey("cliente-b")).not.toEqual(inviteQueryKey("cliente-a"));
   });
 });
