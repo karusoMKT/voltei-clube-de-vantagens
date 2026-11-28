@@ -13,8 +13,8 @@ describe("reward return", () => {
   it("does not invent an unknown reward cost", () => { expect(rewardReturn(null,100,1)).toBeNull(); });
 });
 describe("reward inputs and contact", () => {
-  it("rejects zero or negative rates and zero point cost", () => {
-    expect(rateSchema.safeParse(0).success).toBe(false); expect(rateSchema.safeParse(-1).success).toBe(false);
+  it("accepts a zero purchase rate but rejects negative rates and zero reward cost", () => {
+    expect(rateSchema.safeParse(0).success).toBe(true); expect(rateSchema.safeParse(-1).success).toBe(false);
     expect(rewardSchema.safeParse({name:"Prêmio",costReais:2,costPoints:0}).success).toBe(false);
   });
   it("encodes the requested WhatsApp message and Brazilian phone", () => {
@@ -28,7 +28,10 @@ describe("reward suggestion and basic limit", () => {
   it("suggests points for a 5% return", () => {
     expect(suggestPoints(5, 1)).toBe(100);
     expect(suggestPoints(2, 2)).toBe(80);
-    expect(rewardReturn(5, suggestPoints(5, 1)!, 1)?.ratio).toBe(0.05);
+    const suggested = suggestPoints(5, 1);
+    expect(suggested).not.toBeNull();
+    if (suggested === null) throw new Error("Suggestion missing");
+    expect(rewardReturn(5, suggested, 1)?.ratio).toBe(0.05);
   });
   it("gives no suggestion without a cost", () => { expect(suggestPoints(0, 1)).toBeNull(); });
   it("basic plan stops at 3 active rewards", () => {

@@ -14,7 +14,7 @@ export function SatisfactionCard({ companyId, userId, points, url }: { companyId
   const submit = useServerFn(submitSatisfaction);
   const queryKey = ["cliente","pesquisa",companyId,userId];
   const { data: response, isPending, error } = useQuery({ queryKey, queryFn: async () => { const { data, error } = await supabase.from("satisfaction_responses").select("rating,points_awarded").eq("company_id",companyId).eq("customer_id",userId).maybeSingle(); if (error) throw error; return data; } });
-  const mutation = useMutation({ mutationFn: () => submit({ data: { companyId, rating } }), onSuccess: (r) => { if (!r.ok) { toast.error(r.message); return; } const completed = { rating, points_awarded: points }; setSubmitted(completed); qc.setQueryData(queryKey,completed); qc.invalidateQueries({ queryKey: ["cliente"] }); toast.success(r.message); }, onError: () => toast.error("Não conseguimos enviar sua opinião.") });
+  const mutation = useMutation({ mutationFn: () => submit({ data: { companyId, rating } }), onSuccess: (r) => { if (!r.ok) { toast.error(r.message); return; } if (r.points !== null) { const completed = { rating, points_awarded: r.points }; setSubmitted(completed); qc.setQueryData(queryKey,completed); } qc.invalidateQueries({ queryKey: ["cliente"] }); toast.success(r.message); }, onError: () => toast.error("Não conseguimos enviar sua opinião.") });
   const completed = response ?? submitted;
   if (isPending && !completed) return <p className="text-sm text-muted-foreground">Carregando pesquisa...</p>;
   if (error && !completed) return <p role="alert" className="text-sm text-destructive">Não conseguimos carregar sua pesquisa.</p>;

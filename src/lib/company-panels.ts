@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const rateSchema = z.number().finite().positive("Digite uma regra maior que zero.").max(1000, "Use até 1.000 pontos por real.");
+export const rateSchema = z.number().finite().min(0, "A regra não pode ser negativa.").max(1000, "Use até 1.000 pontos por real.");
 export const rewardSchema = z.object({
   name: z.string().trim().min(1, "Digite o nome do prêmio.").max(100, "Use até 100 letras."),
   costReais: z.number({ invalid_type_error: "Digite o custo em reais do prêmio." }).finite().min(0, "O custo não pode ser negativo.").max(99999.99, "Use um custo de até R$ 99.999,99."),

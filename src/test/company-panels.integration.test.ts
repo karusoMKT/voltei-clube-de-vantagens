@@ -34,9 +34,9 @@ describe.skipIf(!live)("company panel access", () => {
     expect(summary.ok).toBe(true);
     expect(summary.data.inactive.some((row:{id:string;lastPurchase:string|null})=>row.id===inactiveId && row.lastPurchase===null)).toBe(true);
   });
-  it("owner's zero rate is rejected in the database", async () => {
-    const r=await rpc("salvar_regra_pontos",owner,{_company_id:company,_points_per_real:0});
+  it("owner's negative rate is rejected in the database", async () => {
+    const r=await rpc("salvar_regra_pontos",owner,{_company_id:company,_points_per_real:-1});
     expect(r.ok).toBe(false);
-    expect(r.data.message).toBe("Digite uma regra de pontos maior que zero e até 1.000.");
+    expect(r.data.message).toBe("Use de zero a 1.000 pontos por real.");
   });
 });
