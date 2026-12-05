@@ -385,6 +385,7 @@ export type Database = {
           cost_points: number
           cost_reais: number | null
           id: string
+          image_url: string | null
           name: string
         }
         ComputedFields: never
@@ -394,6 +395,7 @@ export type Database = {
           cost_points: number
           cost_reais?: number | null
           id?: string
+          image_url?: string | null
           name: string
         }
         Update: {
@@ -402,6 +404,7 @@ export type Database = {
           cost_points?: number
           cost_reais?: number | null
           id?: string
+          image_url?: string | null
           name?: string
         }
         Relationships: [
@@ -608,7 +611,9 @@ export type Database = {
           points_balance: number
         }[]
       }
+      can_manage_reward_image: { Args: { _folder: string }; Returns: boolean }
       can_read_company_logo: { Args: { _folder: string }; Returns: boolean }
+      can_read_reward_image: { Args: { _folder: string }; Returns: boolean }
       company_plan_allows: {
         Args: { _company: string; _feature: string }
         Returns: boolean
@@ -621,6 +626,10 @@ export type Database = {
           _name: string
         }
         Returns: string
+      }
+      definir_imagem_premio: {
+        Args: { _reward_id: string; _url: string }
+        Returns: undefined
       }
       editar_premio: {
         Args: {

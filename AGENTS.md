@@ -46,3 +46,4 @@ use the editor.
 - Referrals: canonical codes belong to profiles through a unique customer code table; legacy codes are read-only aliases. Referral links and query keys are customer-scoped, not store-scoped, so switching stores never changes identity.
 - Referral payouts are atomic inside lancar_compra, globally unique per invitee and serialized on the invitee profile; a persistent first-purchase marker survives store deletion. Credit the purchasing store's configured bonus to the referrer's membership there, creating it at zero if absent, to preserve isolated store balances.
 - Store discovery filters by the customer's profile city client-side (accent-insensitive); company state is set by an admin-only RPC.
+- Reward photos live in the private reward-images bucket (workspace blocks public buckets): store the public-format URL in rewards.image_url via owner/admin RPC definir_imagem_premio, display with signed URLs and a gift placeholder.

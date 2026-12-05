@@ -2,7 +2,7 @@ import { useCustomerWallet } from "@/components/CustomerWallet";
 import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Gift } from "lucide-react";
+import { RewardImage } from "@/components/RewardImage";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -61,9 +61,7 @@ function Premios() {
             const falta = r.cost_points - balance;
             return (
               <li key={r.id} className="flex items-center gap-4 rounded-3xl border border-border bg-card p-4">
-                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-cream text-foreground">
-                  <Gift className="h-7 w-7" />
-                </div>
+                <RewardImage url={r.image_url} name={r.name} className="h-16 w-16" />
                 <div className="min-w-0 flex-1">
                   <p className="font-extrabold text-foreground">{r.name}</p>
                   <p className="text-sm text-muted-foreground">{r.cost_points} pontos</p>

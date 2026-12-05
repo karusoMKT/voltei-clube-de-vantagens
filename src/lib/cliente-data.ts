@@ -1,7 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
-export type Reward = { id: string; name: string; cost_points: number };
+export type Reward = { id: string; name: string; cost_points: number; image_url?: string | null };
 
 async function uid() {
   const { data } = await supabase.auth.getUser();
@@ -29,7 +29,7 @@ export const clienteQuery = queryOptions({
     }));
     const ids = memberships.map((m) => m.companyId);
     const { data: rewards, error: rewardError } = ids.length ? await supabase.from("rewards")
-      .select("id, company_id, name, cost_points").in("company_id", ids).eq("active", true).order("cost_points") : { data: [], error: null };
+      .select("id, company_id, name, cost_points, image_url").in("company_id", ids).eq("active", true).order("cost_points") : { data: [], error: null };
     if (rewardError) throw rewardError;
     return { profile, memberships, rewards: rewards ?? [] };
   },

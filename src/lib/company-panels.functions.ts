@@ -12,7 +12,7 @@ export const getCompanyRewards = createServerFn({ method: "GET" })
     if (!staff) throw new Error("Você não tem acesso a esta loja.");
     const { data: company, error } = await context.supabase.from("companies").select("id,name,points_per_real").eq("id", data.companyId).single();
     if (error) throw new Error("Não conseguimos carregar a loja agora.");
-    const { data: rewards, error: rewardError } = await context.supabase.from("rewards").select("id,name,cost_reais,cost_points,active").eq("company_id",data.companyId).order("cost_points");
+    const { data: rewards, error: rewardError } = await context.supabase.from("rewards").select("id,name,cost_reais,cost_points,active,image_url").eq("company_id",data.companyId).order("cost_points");
     if (rewardError) throw new Error("Não conseguimos carregar os prêmios agora.");
     return { company, rewards };
   });
@@ -27,8 +27,8 @@ export const createCompanyReward = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => rewardSchema.merge(companySchema).parse(input))
   .handler(async ({ data, context }) => {
-    const { error } = await context.supabase.rpc("criar_premio", { _company_id: data.companyId, _name: data.name, _cost_reais: data.costReais, _cost_points: data.costPoints });
-    return error ? { ok: false, message: error.message } : { ok: true, message: "Prêmio criado!" };
+    const { data: id, error } = await context.supabase.rpc("criar_premio", { _company_id: data.companyId, _name: data.name, _cost_reais: data.costReais, _cost_points: data.costPoints });
+    return error ? { ok: false, message: error.message, id: null } : { ok: true, message: "Prêmio criado!", id: id as string };
   });
 export const updateCompanyReward = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
