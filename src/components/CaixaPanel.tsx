@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { maskPhone, onlyDigits } from "@/lib/cadastro";
 import { maskReais, parseReais, pontosDaCompra } from "@/lib/caixa";
+import { InstallPwaBanner } from "@/components/InstallPwaBanner";
 
 const QrScanner = lazy(() => import("@/components/QrScanner").then((m) => ({ default: m.QrScanner })));
 type Cliente = { id: string; full_name: string | null; instagram: string | null; points_balance: number };
@@ -81,6 +82,8 @@ export function CaixaPanel({ companyId }: { companyId: string }) {
         <h1 className="text-3xl font-extrabold text-foreground">Caixa</h1>
         {company && <p className="mt-1 text-muted-foreground">{company.name}</p>}
       </div>
+
+      <InstallPwaBanner title="Instale o app Voltei no celular para abrir o caixa mais rápido" />
 
       {sucesso && (
         <div role="status" className="flex items-start gap-3 rounded-3xl bg-secondary px-5 py-4 text-secondary-foreground">
