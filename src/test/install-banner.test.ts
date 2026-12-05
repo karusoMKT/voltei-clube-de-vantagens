@@ -14,3 +14,13 @@ describe("banner de instalação", () => {
     expect(isIosSafari("Mozilla/5.0 (Linux; Android 14) Chrome/120 Mobile Safari/537.36")).toBe(false);
   });
 });
+
+import { isIosDevice } from "@/lib/install-banner";
+describe("isIosDevice", () => {
+  it("detecta iPhone, iPad e iPadOS", () => {
+    expect(isIosDevice("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)")).toBe(true);
+    expect(isIosDevice("Mozilla/5.0 (Macintosh; Intel Mac OS X)", "MacIntel", 5)).toBe(true);
+    expect(isIosDevice("Mozilla/5.0 (Macintosh; Intel Mac OS X)", "MacIntel", 0)).toBe(false);
+    expect(isIosDevice("Mozilla/5.0 (Linux; Android 14)")).toBe(false);
+  });
+});

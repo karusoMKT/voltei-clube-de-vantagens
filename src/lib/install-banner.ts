@@ -11,3 +11,8 @@ export function isIosSafari(ua: string) {
   const otherBrowser = /crios|fxios|edgios|opios/i.test(ua);
   return ios && /safari/i.test(ua) && !otherBrowser;
 }
+
+/** iPhone, iPod e iPad (inclusive iPadOS que se apresenta como Mac com toque). */
+export function isIosDevice(ua: string, platform = "", maxTouchPoints = 0) {
+  return /iphone|ipad|ipod/i.test(ua) || (platform === "MacIntel" && maxTouchPoints > 1);
+}

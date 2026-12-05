@@ -1,33 +1,32 @@
 import { useEffect, useState } from "react";
 import { Download, Share, SquarePlus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { DISMISS_KEY, isDismissed, isIosSafari } from "@/lib/install-banner";
-
-type PromptEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
+import { Drawer, DrawerContent, DrawerDescription, DrawerFooter, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
+import { DISMISS_KEY, isDismissed, isIosDevice } from "@/lib/install-banner";
+import { clearDeferredPrompt, getDeferredPrompt, isStandalone, subscribeInstall, wasInstalled } from "@/lib/pwa-install";
 
 export function InstallPwaBanner() {
-  const [prompt, setPrompt] = useState<PromptEvent | null>(null);
-  const [mode, setMode] = useState<"none" | "android" | "ios">("none");
+  const [mode, setMode] = useState<"none" | "prompt" | "ios">("none");
+  const [iosOpen, setIosOpen] = useState(false);
 
   useEffect(() => {
-    const standalone = window.matchMedia("(display-mode: standalone)").matches
-      || (navigator as Navigator & { standalone?: boolean }).standalone === true;
-    if (standalone || isDismissed(localStorage.getItem(DISMISS_KEY))) return;
-    if (isIosSafari(navigator.userAgent)) { setMode("ios"); return; }
-    const onPrompt = (e: Event) => { e.preventDefault(); setPrompt(e as PromptEvent); setMode("android"); };
-    const onInstalled = () => setMode("none");
-    window.addEventListener("beforeinstallprompt", onPrompt);
-    window.addEventListener("appinstalled", onInstalled);
-    return () => { window.removeEventListener("beforeinstallprompt", onPrompt); window.removeEventListener("appinstalled", onInstalled); };
+    if (isStandalone() || isDismissed(localStorage.getItem(DISMISS_KEY))) return;
+    if (isIosDevice(navigator.userAgent, navigator.platform, navigator.maxTouchPoints)) { setMode("ios"); return; }
+    const sync = () => setMode(!wasInstalled() && getDeferredPrompt() ? "prompt" : "none");
+    sync();
+    return subscribeInstall(sync);
   }, []);
 
   if (mode === "none") return null;
-  const dismiss = () => { localStorage.setItem(DISMISS_KEY, String(Date.now())); setMode("none"); };
+  const dismiss = () => { localStorage.setItem(DISMISS_KEY, String(Date.now())); setMode("none"); setIosOpen(false); };
   const install = async () => {
-    if (!prompt) return;
-    await prompt.prompt();
-    await prompt.userChoice;
-    setPrompt(null); setMode("none");
+    if (mode === "ios") { setIosOpen(true); return; }
+    const p = getDeferredPrompt();
+    if (!p) return;
+    await p.prompt();
+    const { outcome } = await p.userChoice;
+    clearDeferredPrompt();
+    if (outcome === "accepted") setMode("none");
   };
 
   return (
@@ -36,25 +35,33 @@ export function InstallPwaBanner() {
         <Button type="button" variant="ghost" size="icon" onClick={dismiss} aria-label="Fechar" className="absolute right-1 top-1 h-12 w-12 rounded-2xl text-muted-foreground">
           <X className="h-5 w-5" />
         </Button>
-        {mode === "android" ? (
-          <>
-            <p className="font-bold text-foreground">Instale o app Voltei no seu celular para acessar seus pontos mais rápido</p>
-            <div className="mt-3 flex gap-2">
-              <Button type="button" onClick={install} className="min-h-12 flex-1 rounded-2xl font-bold"><Download />Instalar agora</Button>
-              <Button type="button" variant="outline" onClick={dismiss} className="min-h-12 rounded-2xl font-bold">Agora não</Button>
-            </div>
-          </>
-        ) : (
-          <>
-            <p className="font-bold text-foreground">Para instalar o Voltei:</p>
-            <ol className="mt-2 space-y-2 text-sm text-muted-foreground">
-              <li className="flex items-center gap-2"><Share className="h-5 w-5 shrink-0 text-primary" />Toque em <b className="text-foreground">Compartilhar</b> na barra inferior.</li>
-              <li className="flex items-center gap-2"><SquarePlus className="h-5 w-5 shrink-0 text-primary" />Escolha <b className="text-foreground">Adicionar à Tela de Início</b>.</li>
-            </ol>
-            <Button type="button" variant="outline" onClick={dismiss} className="mt-3 min-h-12 w-full rounded-2xl font-bold">Agora não</Button>
-          </>
-        )}
+        <p className="font-bold text-foreground">Instale o app Voltei no seu celular para acessar seus pontos mais rápido</p>
+        <div className="mt-3 flex gap-2">
+          <Button type="button" onClick={install} className="min-h-12 flex-1 rounded-2xl font-bold"><Download />Instalar App</Button>
+          <Button type="button" variant="outline" onClick={dismiss} className="min-h-12 rounded-2xl font-bold">Agora não</Button>
+        </div>
       </section>
+      <Drawer open={iosOpen} onOpenChange={setIosOpen}>
+        <DrawerContent>
+          <DrawerHeader className="text-left">
+            <DrawerTitle className="text-xl font-extrabold">Instalar o Voltei no iPhone</DrawerTitle>
+            <DrawerDescription>Leva só alguns segundos, pelo Safari.</DrawerDescription>
+          </DrawerHeader>
+          <ol className="space-y-3 px-4">
+            <li className="flex items-center gap-3 rounded-2xl bg-secondary p-4 text-foreground">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-card"><Share className="h-5 w-5 text-primary" /></span>
+              <span>1. Toque no ícone <b>Compartilhar</b> na barra do Safari.</span>
+            </li>
+            <li className="flex items-center gap-3 rounded-2xl bg-secondary p-4 text-foreground">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-card"><SquarePlus className="h-5 w-5 text-primary" /></span>
+              <span>2. Escolha <b>Adicionar à Tela de Início</b> e toque em <b>Adicionar</b>.</span>
+            </li>
+          </ol>
+          <DrawerFooter>
+            <Button type="button" onClick={() => setIosOpen(false)} className="min-h-12 rounded-2xl font-bold">Entendi</Button>
+          </DrawerFooter>
+        </DrawerContent>
+      </Drawer>
     </div>
   );
 }
