@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PlanLock } from "@/components/PlanLock";
+import { InstallPwaBanner } from "@/components/InstallPwaBanner";
 import { getSatisfactionSettings, saveActionSettings } from "@/lib/satisfaction.functions";
 import { satisfactionEnabled, actionSettingsSchema } from "@/lib/satisfaction";
 const settingsQuery = (companyId: string) => queryOptions({ queryKey: ["empresa","pesquisa",companyId], queryFn: () => getSatisfactionSettings({ data: { companyId } }) });
@@ -19,7 +20,7 @@ export const Route = createFileRoute("/empresa/configuracoes")({
 function Settings() {
   const { companyId } = Route.useRouteContext();
   const { data } = useSuspenseQuery(settingsQuery(companyId));
-  return <div className="space-y-5 px-5 pt-6"><h1 className="text-3xl font-extrabold text-foreground">Configurações</h1><SettingsForm companyId={companyId} data={data} /></div>;
+  return <div className="space-y-5 px-5 pt-6"><h1 className="text-3xl font-extrabold text-foreground">Configurações</h1><SettingsForm companyId={companyId} data={data} /><InstallPwaBanner title="Instale o app Voltei no seu celular para abrir o caixa mais rápido" /></div>;
 }
 function SettingsForm({ companyId, data }: { companyId: string; data: Awaited<ReturnType<typeof getSatisfactionSettings>> }) {
   const [link, setLink] = useState(data.google_review_url ?? "");

@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { criarConta } from "@/lib/auth.functions";
 import { getSessionInfo, homeFor } from "@/lib/session";
 import { CityPicker } from "@/components/CityPicker";
+import { InstallPwaBanner } from "@/components/InstallPwaBanner";
 import { acceptInvite } from "@/lib/referral.functions";
 import { normalizeRefCode } from "@/lib/referral";
 import { loginSchema, maskPhone, phoneToEmail, signupSchema } from "@/lib/cadastro";
@@ -37,7 +38,7 @@ function firstErrors(issues: { path: (string | number)[]; message: string }[]): 
   return out;
 }
 
-export function EntrarForm({ slug, companyName, refCode }: { slug?: string | undefined; companyName?: string | undefined; refCode?: string | undefined }) {
+export function EntrarForm({ slug, companyName, refCode, showInstall }: { slug?: string | undefined; companyName?: string | undefined; refCode?: string | undefined; showInstall?: boolean }) {
   const linkRef = normalizeRefCode(refCode);
   const accept = useServerFn(acceptInvite);
   const [mode, setMode] = useState<"cadastro" | "entrada">(slug || linkRef ? "cadastro" : "entrada");
@@ -204,6 +205,8 @@ export function EntrarForm({ slug, companyName, refCode }: { slug?: string | und
           )}
         </div>
       )}
+
+      {showInstall && <InstallPwaBanner className="mt-6" />}
 
       <div className="mt-auto pt-8 text-center text-sm text-muted-foreground">
         {mode === "cadastro" ? "Já tem conta?" : "Novo por aqui?"}{" "}

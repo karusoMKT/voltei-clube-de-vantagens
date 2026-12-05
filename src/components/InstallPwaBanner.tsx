@@ -5,7 +5,15 @@ import { Drawer, DrawerContent, DrawerDescription, DrawerFooter, DrawerHeader, D
 import { DISMISS_KEY, isDismissed, isIosDevice } from "@/lib/install-banner";
 import { clearDeferredPrompt, getDeferredPrompt, isStandalone, subscribeInstall, wasInstalled } from "@/lib/pwa-install";
 
-export function InstallPwaBanner() {
+const DEFAULT_TITLE = "Instale o app Voltei no seu celular para acessar seus pontos mais rápido";
+
+export function InstallPwaBanner({
+  title = DEFAULT_TITLE,
+  className = "",
+}: {
+  title?: string;
+  className?: string;
+}) {
   const [mode, setMode] = useState<"none" | "prompt" | "ios">("none");
   const [iosOpen, setIosOpen] = useState(false);
 
@@ -30,12 +38,12 @@ export function InstallPwaBanner() {
   };
 
   return (
-    <div className="px-5 pt-4">
+    <div className={className}>
       <section className="relative rounded-2xl border border-border bg-card p-4 pr-12 shadow-sm" aria-label="Instalar o app Voltei">
         <Button type="button" variant="ghost" size="icon" onClick={dismiss} aria-label="Fechar" className="absolute right-1 top-1 h-12 w-12 rounded-2xl text-muted-foreground">
           <X className="h-5 w-5" />
         </Button>
-        <p className="font-bold text-foreground">Instale o app Voltei no seu celular para acessar seus pontos mais rápido</p>
+        <p className="font-bold text-foreground">{title}</p>
         <div className="mt-3 flex gap-2">
           <Button type="button" onClick={install} className="min-h-12 flex-1 rounded-2xl font-bold"><Download />Instalar App</Button>
           <Button type="button" variant="outline" onClick={dismiss} className="min-h-12 rounded-2xl font-bold">Agora não</Button>

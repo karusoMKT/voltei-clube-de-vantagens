@@ -18,5 +18,5 @@ export const Route = createFileRoute("/entrar")({
 
 function Page() {
   const { ref } = Route.useSearch();
-  return <EntrarForm refCode={ref} />;
+  return <EntrarForm refCode={ref} showInstall />;
 }
