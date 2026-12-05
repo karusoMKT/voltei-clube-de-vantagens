@@ -87,7 +87,7 @@ function EmpresaPremios() {
         <Button type="submit" variant="secondary" className="ml-auto h-12 rounded-2xl" disabled={rateMutation.isPending}><Save />Salvar</Button>
       </div>
     </form>
-    {!calc ? <PlanLock title="Calculadora de retorno dos prêmios" plan="Profissional" /> : <div className="rounded-3xl border border-border bg-card p-4 text-sm">
+    {!calc ? <PlanLock title="Calculadora de retorno dos prêmios" plan="Premium" /> : <div className="rounded-3xl border border-border bg-card p-4 text-sm">
       <p className="font-extrabold">Como calculamos o retorno</p>
       <p className="mt-1 text-muted-foreground">Retorno é o custo do prêmio dividido pelo gasto do cliente. Ideal: 3% a 8%.</p>
       <p className="mt-2 rounded-2xl bg-secondary px-3 py-2 font-bold text-primary">custo em R$ ÷ (pontos ÷ {String(rateNow).replace(".", ",")} ponto(s) por real)</p>
@@ -95,7 +95,7 @@ function EmpresaPremios() {
     </div>}
     {message && <p role="status" className="rounded-2xl bg-secondary p-4 font-bold">{message}</p>}
     {plan === "basic" && <p className="text-sm font-semibold text-muted-foreground">Plano Básico: {activeCount} de {BASIC_REWARD_LIMIT} prêmios ativos.</p>}
-    {limitReached && <div role="note" className="rounded-3xl border border-border bg-accent p-4"><p className="flex items-center gap-2 font-extrabold"><Lock className="h-5 w-5 text-primary" />Você chegou ao limite de {BASIC_REWARD_LIMIT} prêmios ativos</p><p className="mt-1 text-sm text-muted-foreground">No plano Profissional você cadastra prêmios sem limite. Fale com o Voltei para fazer o upgrade.</p></div>}
+    {limitReached && <div role="note" className="rounded-3xl border border-border bg-accent p-4"><p className="flex items-center gap-2 font-extrabold"><Lock className="h-5 w-5 text-primary" />Você chegou ao limite de {BASIC_REWARD_LIMIT} prêmios ativos</p><p className="mt-1 text-sm text-muted-foreground">No plano Premium você cadastra prêmios sem limite. Fale com o Voltei para fazer o upgrade.</p></div>}
     <Button variant="hero" size="xl" disabled={limitReached} onClick={openNew}><Plus />Novo prêmio</Button>
     {!data.rewards.length ? <Empty>Nenhum prêmio cadastrado ainda.</Empty> : <ul className="space-y-3">
       {data.rewards.map((r) => {

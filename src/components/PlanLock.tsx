@@ -1,6 +1,6 @@
 import { Lock } from "lucide-react";
 
-export function PlanLock({ title, plan }: { title: string; plan: "Profissional" | "Premium" }) {
+export function PlanLock({ title, plan }: { title: string; plan: "Premium" }) {
   return (
     <div className="rounded-3xl border border-border bg-accent p-5">
       <div className="flex items-center gap-2 font-extrabold"><Lock className="h-5 w-5 text-primary" />{title}</div>

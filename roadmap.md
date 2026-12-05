@@ -1,4 +1,9 @@
 # Revisão de segurança
+## Dois planos
+- [ ] Oferecer apenas Básico a R$ 97 e Premium a R$ 147; migrar Profissional sem perda de recursos.
+- [ ] Atualizar validações, seletores e avisos de upgrade, preservando acesso do Básico.
+- [ ] Rodar testes e conferir preços, persistência e telas autenticadas.
+
 ## Pontos personalizados por ação
 - [x] Permitir ao dono configurar compra, foto, pesquisa interna e indicação, aceitando zero e preservando planos.
 - [x] Garantir crédito e histórico com os valores da loja, inclusive indicação global única com bônus zero.

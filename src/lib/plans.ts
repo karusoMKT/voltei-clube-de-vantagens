@@ -1,13 +1,15 @@
 import { z } from "zod";
 import { onlyDigits } from "./cadastro";
 
-export type PlanId = "basic" | "pro" | "premium";
+export type PlanId = "basic" | "premium";
 export const PLANS: Record<PlanId, { label: string; fee: number; features: string }> = {
   basic: { label: "Básico", fee: 97, features: "Pontos por compra e resgates simples" },
-  pro: { label: "Profissional", fee: 147, features: "Básico + catálogo de prêmios e retorno financeiro" },
-  premium: { label: "Premium", fee: 197, features: "Profissional + Stories, Google, clientes sumidos e top clientes" },
+  premium: { label: "Premium", fee: 147, features: "Básico + prêmios sem limite, calculadora de retorno, fotos, pesquisa, Google opcional, clientes sumidos e top clientes" },
 };
-export const planLabel = (p: string) => PLANS[p as PlanId]?.label ?? p;
+/** Legacy records are migrated to Premium; keep stale admin reads editable. */
+export const normalizePlan = (p: string): string => p === "pro" ? "premium" : p;
+export const editablePlan = (p: string): PlanId => normalizePlan(p) === "premium" ? "premium" : "basic";
+export const planLabel = (p: string) => PLANS[normalizePlan(p) as PlanId]?.label ?? p;
 
 export type Feature = "rewards" | "calculator" | "photos" | "reactivation";
 export function planAllows(plan: string, feature: Feature) {
@@ -49,7 +51,7 @@ export const companySchema = z.object({
     .string()
     .transform(slugify)
     .refine((v) => /^[a-z0-9]+(-[a-z0-9]+)*$/.test(v), "Use letras minúsculas, números e hífen."),
-  plan: z.enum(["basic", "pro", "premium"]),
+  plan: z.enum(["basic", "premium"]),
   monthlyFee: z.coerce.number().min(0, "Mensalidade inválida.").max(100000, "Mensalidade inválida."),
 });
 

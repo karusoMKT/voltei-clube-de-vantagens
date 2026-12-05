@@ -19,7 +19,7 @@ import { signOutAndLeave } from "@/lib/logout";
 import { getSessionInfo, homeFor } from "@/lib/session";
 import { maskPhone, accessWhatsappLink } from "@/lib/cadastro";
 import { AccessSuccess, type AccessData } from "@/components/AccessSuccess";
-import { PLANS, type PlanId, planLabel, mrr, brl, companySchema, ownerSchema, slugTyping } from "@/lib/plans";
+import { PLANS, type PlanId, normalizePlan, editablePlan, planLabel, mrr, brl, companySchema, ownerSchema, slugTyping } from "@/lib/plans";
 import { listCompanies, createCompany, createOwner, updateCompany, uploadCompanyLogo, deleteCompany } from "@/lib/admin.functions";
 
 export const Route = createFileRoute("/admin")({
@@ -69,10 +69,10 @@ function Admin() {
           <section className="rounded-3xl bg-primary p-5 text-primary-foreground">
             <p className="text-sm font-bold opacity-90">MRR total</p>
             <p className="text-4xl font-extrabold">{brl(mrr(data))}</p>
-            <div className="mt-4 grid grid-cols-3 gap-2">
+            <div className="mt-4 grid grid-cols-2 gap-2">
               {(Object.keys(PLANS) as PlanId[]).map((p) => (
                 <div key={p} className="rounded-2xl bg-primary-foreground/15 p-3 text-center">
-                  <p className="text-2xl font-extrabold">{data.filter((c) => c.active && c.plan === p).length}</p>
+                  <p className="text-2xl font-extrabold">{data.filter((c) => c.active && normalizePlan(c.plan) === p).length}</p>
                   <p className="text-xs font-bold">{PLANS[p].label}</p>
                 </div>
               ))}
@@ -226,7 +226,7 @@ function EditarEmpresa({ company, onClose }: { company: Company; onClose: () => 
   const save = useServerFn(updateCompany);
   const upload = useServerFn(uploadCompanyLogo);
   const [file, setFile] = useState<File | null>(null);
-  const [form, setForm] = useState({ name: company.name, slug: company.slug, city: company.city ?? "", state: company.state ?? "", address: company.address ?? "", plan: company.plan as PlanId, monthlyFee: String(company.monthly_fee), active: company.active });
+  const [form, setForm] = useState({ name: company.name, slug: company.slug, city: company.city ?? "", state: company.state ?? "", address: company.address ?? "", plan: editablePlan(company.plan), monthlyFee: String(company.plan === "pro" ? PLANS.premium.fee : company.monthly_fee), active: company.active });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const mutation = useMutation({ mutationFn: async () => {
     const parsed = companySchema.parse({ ...form, monthlyFee: form.monthlyFee.replace(",", ".") });
@@ -243,7 +243,7 @@ function EditarEmpresa({ company, onClose }: { company: Company; onClose: () => 
       <Field label="Endereço da loja" error={errors["address"]}><Input aria-label="Endereço da loja" className="h-12 rounded-2xl" placeholder="Av. Ubaitaba, 1161" value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} /></Field>
       <Field label="Cidade" error={errors["city"]}><Input aria-label="Cidade" className="h-12 rounded-2xl" value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} /></Field>
       <Field label="Estado (UF)" error={errors["state"]}><select aria-label="Estado" className="h-12 w-full rounded-2xl border border-input bg-card px-3" value={form.state} onChange={(e) => setForm({ ...form, state: e.target.value })}><option value="">Selecione</option>{UFS.map((u) => <option key={u} value={u}>{u}</option>)}</select></Field>
-      <Field label="Plano"><select className="h-12 w-full rounded-2xl border border-border bg-card px-3" value={form.plan} onChange={(e) => setForm({ ...form, plan: e.target.value as PlanId })}>{(Object.keys(PLANS) as PlanId[]).map((p) => <option key={p} value={p}>{PLANS[p].label}</option>)}</select></Field>
+      <Field label="Plano"><select aria-label="Plano" className="h-12 w-full rounded-2xl border border-border bg-card px-3" value={form.plan} onChange={(e) => { const plan = editablePlan(e.target.value); setForm({ ...form, plan, monthlyFee: String(PLANS[plan].fee) }); }}>{(Object.keys(PLANS) as PlanId[]).map((p) => <option key={p} value={p}>{PLANS[p].label} · {brl(PLANS[p].fee)}</option>)}</select></Field>
       <Field label="Mensalidade (R$)" error={errors["monthlyFee"]}><Input className="h-12 rounded-2xl" inputMode="decimal" value={form.monthlyFee} onChange={(e) => setForm({ ...form, monthlyFee: e.target.value })} /></Field>
       <div className="flex min-h-12 items-center justify-between"><Label htmlFor="company-active">Empresa ativa</Label><Switch id="company-active" checked={form.active} onCheckedChange={(active) => setForm({ ...form, active })} /></div>
       <Button type="submit" size="xl" className="w-full rounded-2xl" disabled={mutation.isPending}>{mutation.isPending ? "Salvando…" : "Salvar alterações"}</Button>
