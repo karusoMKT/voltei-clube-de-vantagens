@@ -33,6 +33,7 @@ export type Database = {
           slug: string
           state: string | null
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           address?: string | null
@@ -78,6 +79,7 @@ export type Database = {
           customer_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -107,6 +109,7 @@ export type Database = {
           customer_id: string
           points_balance: number
         }
+        ComputedFields: never
         Insert: {
           company_id: string
           created_at?: string
@@ -148,6 +151,7 @@ export type Database = {
           reviewed_by: string | null
           status: Database["public"]["Enums"]["photo_status"]
         }
+        ComputedFields: never
         Insert: {
           company_id: string
           created_at?: string
@@ -204,6 +208,7 @@ export type Database = {
           phone: string | null
           qr_token: string
         }
+        ComputedFields: never
         Insert: {
           city?: string | null
           first_purchase_at?: string | null
@@ -234,6 +239,7 @@ export type Database = {
           reward_id: string
           status: Database["public"]["Enums"]["redemption_status"]
         }
+        ComputedFields: never
         Insert: {
           code: string
           company_id: string
@@ -283,6 +289,7 @@ export type Database = {
           created_at: string
           referrer_id: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           company_id: string
@@ -324,6 +331,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           company_id?: string | null
           completed_at?: string | null
@@ -379,6 +387,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           company_id: string
@@ -414,6 +423,7 @@ export type Database = {
           points_awarded: number
           rating: number
         }
+        ComputedFields: never
         Insert: {
           company_id: string
           created_at?: string
@@ -458,6 +468,7 @@ export type Database = {
           points: number
           type: Database["public"]["Enums"]["transaction_type"]
         }
+        ComputedFields: never
         Insert: {
           amount_reais?: number | null
           company_id: string
@@ -510,6 +521,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           company_id?: string | null
           created_at?: string
@@ -624,8 +636,8 @@ export type Database = {
         Args: { _company_id: string; _image_path: string }
         Returns: string
       }
-      is_admin: { Args: never; Returns: boolean }
-      is_customer: { Args: never; Returns: boolean }
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_customer: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_owner_of: { Args: { _company: string }; Returns: boolean }
       is_staff_of: { Args: { _company: string }; Returns: boolean }
       lancar_compra: {
@@ -646,7 +658,7 @@ export type Database = {
         Returns: number
       }
       lojas_parceiras: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           address: string
           city: string
