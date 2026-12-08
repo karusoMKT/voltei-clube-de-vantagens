@@ -898,6 +898,7 @@ export type Database = {
         | "resgate"
         | "ajuste"
         | "pesquisa"
+        | "premio_ranking"
       user_role: "cliente" | "funcionario" | "dono" | "admin"
     }
     CompositeTypes: {
@@ -1037,6 +1038,7 @@ export const Constants = {
         "resgate",
         "ajuste",
         "pesquisa",
+        "premio_ranking",
       ],
       user_role: ["cliente", "funcionario", "dono", "admin"],
     },
