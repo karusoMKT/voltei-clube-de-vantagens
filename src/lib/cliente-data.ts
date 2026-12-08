@@ -84,5 +84,5 @@ export const shortCode = (token: string) => token.slice(0, 6).toUpperCase();
 
 export const tipoLabel: Record<string, string> = {
   compra: "Compra", resgate: "Resgate", foto: "Foto", google: "Avaliação no Google", pesquisa: "Pesquisa de satisfação",
-  indicacao: "Indicação", ajuste: "Ajuste da loja",
+  indicacao: "Indicação", ajuste: "Ajuste da loja", premio_ranking: "Prêmio da loja",
 };

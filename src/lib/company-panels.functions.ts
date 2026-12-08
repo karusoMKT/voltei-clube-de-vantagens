@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { rateSchema, rewardSchema, summarySchema } from "./company-panels";
+import { awardSchema, premiumSummarySchema } from "./premium-summary";
 
 const companySchema = z.object({ companyId: z.string().uuid() });
 export const getCompanyRewards = createServerFn({ method: "GET" })
@@ -59,4 +60,32 @@ export const getCompanySummary = createServerFn({ method: "GET" })
       top = (rows ?? []).map((r) => ({ id: r.customer_id, name: r.profiles?.full_name ?? null, balance: r.points_balance }));
     }
     return { ...parsed, inactive: premium ? parsed.inactive : [], premium, top, companyName: company?.name ?? "" };
+  });
+export const getPremiumSummary = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => companySchema.extend({ days: z.union([z.literal(15), z.literal(30), z.literal(60)]) }).parse(input))
+  .handler(async ({ data, context }) => {
+    const { data: res, error } = await context.supabase.rpc("resumo_premium", { _company_id: data.companyId, _inactive_days: data.days });
+    if (error) throw new Error(error.message);
+    return premiumSummarySchema.parse(res);
+  });
+export const logReactivation = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => companySchema.extend({ customerId: z.string().uuid() }).parse(input))
+  .handler(async ({ data, context }) => {
+    const { error } = await context.supabase.rpc("registrar_reativacao", { _company_id: data.companyId, _customer_id: data.customerId });
+    return error ? { ok: false, message: error.message } : { ok: true, message: "" };
+  });
+export const awardCustomer = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => companySchema.extend({ customerId: z.string().uuid(), award: awardSchema }).parse(input))
+  .handler(async ({ data, context }) => {
+    const a = data.award;
+    const { data: res, error } = await context.supabase.rpc("premiar_cliente", {
+      _company_id: data.companyId, _customer_id: data.customerId,
+      _points: a.kind === "points" ? a.points : 0, _reward_id: (a.kind === "reward" ? a.rewardId : null) as string,
+    });
+    if (error) return { ok: false, message: error.message };
+    const r = res as { points?: number; reward?: string; code?: string };
+    return { ok: true, message: r.reward ? `Prêmio "${r.reward}" enviado! Código ${r.code}.` : `+${r.points} pontos enviados!` };
   });

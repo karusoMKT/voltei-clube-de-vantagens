@@ -360,6 +360,49 @@ export type Database = {
           },
         ]
       }
+      reactivation_actions: {
+        Row: {
+          company_id: string
+          created_at: string
+          created_by: string | null
+          customer_id: string
+          id: string
+          source: string
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          created_at?: string
+          created_by?: string | null
+          customer_id: string
+          id?: string
+          source: string
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          created_by?: string | null
+          customer_id?: string
+          id?: string
+          source?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reactivation_actions_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reactivation_actions_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       redemptions: {
         Row: {
           code: string
@@ -813,6 +856,15 @@ export type Database = {
       }
       meu_codigo_indicacao: { Args: { _company_id?: string }; Returns: string }
       participar_clube: { Args: { _company_id: string }; Returns: undefined }
+      premiar_cliente: {
+        Args: {
+          _company_id: string
+          _customer_id: string
+          _points: number
+          _reward_id: string
+        }
+        Returns: Json
+      }
       promocoes_vitrine: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -833,12 +885,20 @@ export type Database = {
       publicar_promocao: { Args: { _id: string }; Returns: undefined }
       quero_promocao: { Args: { _promotion_id: string }; Returns: Json }
       recusar_foto: { Args: { _submission_id: string }; Returns: undefined }
+      registrar_reativacao: {
+        Args: { _company_id: string; _customer_id: string }
+        Returns: undefined
+      }
       resgatar_premio: { Args: { _reward_id: string }; Returns: string }
       responder_pesquisa: {
         Args: { _company_id: string; _rating: number }
         Returns: number
       }
       resumo_empresa: { Args: { _company_id: string }; Returns: Json }
+      resumo_premium: {
+        Args: { _company_id: string; _inactive_days?: number }
+        Returns: Json
+      }
       revisar_print: {
         Args: { _aprovar: boolean; _points?: number; _submission: string }
         Returns: undefined

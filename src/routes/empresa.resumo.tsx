@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Empty, Loading } from "@/components/Empty";
 import { getCompanySummary } from "@/lib/company-panels.functions";
 import { whatsappReturn } from "@/lib/company-panels";
+import { PremiumSummary } from "@/components/PremiumSummary";
+import { Lock } from "lucide-react";
 
 export const Route = createFileRoute("/empresa/resumo")({
   head: () => ({
@@ -35,9 +37,20 @@ function Resumo() {
     { label: "Pontos dados", value: data.points, icon: Sparkles },
     { label: "Prêmios resgatados", value: data.redemptions, icon: Gift },
   ];
+  if (data.premium) return <div className="space-y-4 px-5 pt-6">
+    <div><h1 className="text-3xl font-extrabold">Resumo do mês</h1><p className="mt-1 capitalize text-muted-foreground">{month}</p></div>
+    <PremiumSummary companyId={companyId} companyName={data.companyName} />
+  </div>;
   return <div className="space-y-6 px-5 pt-6">
     <div><h1 className="text-3xl font-extrabold">Resumo do mês</h1><p className="mt-1 capitalize text-muted-foreground">{month}</p></div>
     <div className="grid grid-cols-2 gap-3">{metrics.map(({ label, value, icon: Icon }) => <div key={label} className="min-h-36 rounded-3xl border border-border bg-card p-4"><Icon className="mb-2 h-5 w-5 text-primary" /><p className="break-all text-3xl font-extrabold text-primary">{value.toLocaleString("pt-BR")}</p><p className="mt-1 text-sm font-bold">{label}</p></div>)}</div>
+    <section aria-label="Prévia Premium" className="relative overflow-hidden rounded-3xl bg-primary p-6 text-primary-foreground">
+      <div aria-hidden className="select-none blur-sm"><p className="text-sm font-bold">O Voltei trouxe para você</p><p className="text-5xl font-extrabold">R$ 1.280</p><p className="text-sm">em vendas de clientes recuperados</p></div>
+      <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-primary/70 p-4 text-center">
+        <Lock className="h-6 w-6" /><p className="font-extrabold">Veja quanto o Voltei traz de volta para sua loja</p>
+        <p className="text-sm opacity-90">Vendas recuperadas, ranking de clientes e chamada de sumidos no plano Premium (R$ 147/mês). Fale com o Voltei para fazer o upgrade.</p>
+      </div>
+    </section>
     {!data.premium ? <PlanLock title="Clientes sumidos e top clientes" plan="Premium" /> : <>
     <section className="space-y-3"><h2 className="text-xl font-extrabold">Top clientes</h2>
       {!data.top.length ? <Empty>Ainda sem clientes.</Empty> : <ol className="space-y-2">{data.top.map((c, i) => <li key={c.id} className="flex items-center justify-between rounded-2xl border border-border bg-card p-4"><span className="font-bold">{i + 1}. {c.name ?? "Cliente"}</span><span className="font-extrabold text-primary">{c.balance.toLocaleString("pt-BR")} pts</span></li>)}</ol>}

@@ -48,3 +48,4 @@ use the editor.
 - Store discovery filters by the customer's profile city client-side (accent-insensitive); company state is set by an admin-only RPC.
 - Reward photos live in the private reward-images bucket (workspace blocks public buckets): store the public-format URL in rewards.image_url via owner/admin RPC definir_imagem_premio, display with signed URLs and a gift placeholder.
 - Promotions: writes only via owner/admin RPCs (salvar/publicar/encerrar_promocao); codes via quero_promocao and staff-only usar_codigo_promocao, which lock rows to enforce expiry, single use and limits; lancar_compra doubles points when a pontos_dobro promo is active — so clients never choose payouts.
+- Premium summary: recovered sales/ranking/inactive computed only in resumo_premium (owner/admin); reactivation_actions written by registrar_reativacao and quero_promocao; premiar_cliente awards points or rewards — mirrored in src/lib/premium-summary.ts for tests.
