@@ -23,11 +23,13 @@ import { Route as ClienteFotoRouteImport } from './routes/cliente.foto'
 import { Route as ClientePerfilRouteImport } from './routes/cliente.perfil'
 import { Route as ClientePremiosRouteImport } from './routes/cliente.premios'
 import { Route as ClienteQrRouteImport } from './routes/cliente.qr'
+import { Route as ClienteVitrineRouteImport } from './routes/cliente.vitrine'
 import { Route as EmpresaIndexRouteImport } from './routes/empresa.index'
 import { Route as EmpresaAprovarRouteImport } from './routes/empresa.aprovar'
 import { Route as EmpresaConfiguracoesRouteImport } from './routes/empresa.configuracoes'
 import { Route as EmpresaEquipeRouteImport } from './routes/empresa.equipe'
 import { Route as EmpresaPremiosRouteImport } from './routes/empresa.premios'
+import { Route as EmpresaPromocoesRouteImport } from './routes/empresa.promocoes'
 import { Route as EmpresaResumoRouteImport } from './routes/empresa.resumo'
 
 const IndexRoute = IndexRouteImport.update({
@@ -100,6 +102,11 @@ const ClienteQrRoute = ClienteQrRouteImport.update({
   path: '/qr',
   getParentRoute: () => ClienteRoute,
 } as any)
+const ClienteVitrineRoute = ClienteVitrineRouteImport.update({
+  id: '/vitrine',
+  path: '/vitrine',
+  getParentRoute: () => ClienteRoute,
+} as any)
 const EmpresaIndexRoute = EmpresaIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -125,6 +132,11 @@ const EmpresaPremiosRoute = EmpresaPremiosRouteImport.update({
   path: '/premios',
   getParentRoute: () => EmpresaRoute,
 } as any)
+const EmpresaPromocoesRoute = EmpresaPromocoesRouteImport.update({
+  id: '/promocoes',
+  path: '/promocoes',
+  getParentRoute: () => EmpresaRoute,
+} as any)
 const EmpresaResumoRoute = EmpresaResumoRouteImport.update({
   id: '/resumo',
   path: '/resumo',
@@ -144,10 +156,12 @@ export interface FileRoutesByFullPath {
   '/cliente/perfil': typeof ClientePerfilRoute
   '/cliente/premios': typeof ClientePremiosRoute
   '/cliente/qr': typeof ClienteQrRoute
+  '/cliente/vitrine': typeof ClienteVitrineRoute
   '/empresa/aprovar': typeof EmpresaAprovarRoute
   '/empresa/configuracoes': typeof EmpresaConfiguracoesRoute
   '/empresa/equipe': typeof EmpresaEquipeRoute
   '/empresa/premios': typeof EmpresaPremiosRoute
+  '/empresa/promocoes': typeof EmpresaPromocoesRoute
   '/empresa/resumo': typeof EmpresaResumoRoute
   '/caixa/': typeof CaixaIndexRoute
   '/cliente/': typeof ClienteIndexRoute
@@ -163,10 +177,12 @@ export interface FileRoutesByTo {
   '/cliente/perfil': typeof ClientePerfilRoute
   '/cliente/premios': typeof ClientePremiosRoute
   '/cliente/qr': typeof ClienteQrRoute
+  '/cliente/vitrine': typeof ClienteVitrineRoute
   '/empresa/aprovar': typeof EmpresaAprovarRoute
   '/empresa/configuracoes': typeof EmpresaConfiguracoesRoute
   '/empresa/equipe': typeof EmpresaEquipeRoute
   '/empresa/premios': typeof EmpresaPremiosRoute
+  '/empresa/promocoes': typeof EmpresaPromocoesRoute
   '/empresa/resumo': typeof EmpresaResumoRoute
   '/caixa': typeof CaixaIndexRoute
   '/cliente': typeof ClienteIndexRoute
@@ -186,10 +202,12 @@ export interface FileRoutesById {
   '/cliente/perfil': typeof ClientePerfilRoute
   '/cliente/premios': typeof ClientePremiosRoute
   '/cliente/qr': typeof ClienteQrRoute
+  '/cliente/vitrine': typeof ClienteVitrineRoute
   '/empresa/aprovar': typeof EmpresaAprovarRoute
   '/empresa/configuracoes': typeof EmpresaConfiguracoesRoute
   '/empresa/equipe': typeof EmpresaEquipeRoute
   '/empresa/premios': typeof EmpresaPremiosRoute
+  '/empresa/promocoes': typeof EmpresaPromocoesRoute
   '/empresa/resumo': typeof EmpresaResumoRoute
   '/caixa/': typeof CaixaIndexRoute
   '/cliente/': typeof ClienteIndexRoute
@@ -210,10 +228,12 @@ export interface FileRouteTypes {
     | '/cliente/perfil'
     | '/cliente/premios'
     | '/cliente/qr'
+    | '/cliente/vitrine'
     | '/empresa/aprovar'
     | '/empresa/configuracoes'
     | '/empresa/equipe'
     | '/empresa/premios'
+    | '/empresa/promocoes'
     | '/empresa/resumo'
     | '/caixa/'
     | '/cliente/'
@@ -229,10 +249,12 @@ export interface FileRouteTypes {
     | '/cliente/perfil'
     | '/cliente/premios'
     | '/cliente/qr'
+    | '/cliente/vitrine'
     | '/empresa/aprovar'
     | '/empresa/configuracoes'
     | '/empresa/equipe'
     | '/empresa/premios'
+    | '/empresa/promocoes'
     | '/empresa/resumo'
     | '/caixa'
     | '/cliente'
@@ -251,10 +273,12 @@ export interface FileRouteTypes {
     | '/cliente/perfil'
     | '/cliente/premios'
     | '/cliente/qr'
+    | '/cliente/vitrine'
     | '/empresa/aprovar'
     | '/empresa/configuracoes'
     | '/empresa/equipe'
     | '/empresa/premios'
+    | '/empresa/promocoes'
     | '/empresa/resumo'
     | '/caixa/'
     | '/cliente/'
@@ -371,6 +395,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ClienteQrRouteImport
       parentRoute: typeof ClienteRoute
     }
+    '/cliente/vitrine': {
+      id: '/cliente/vitrine'
+      path: '/vitrine'
+      fullPath: '/cliente/vitrine'
+      preLoaderRoute: typeof ClienteVitrineRouteImport
+      parentRoute: typeof ClienteRoute
+    }
     '/empresa/': {
       id: '/empresa/'
       path: '/'
@@ -406,6 +437,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EmpresaPremiosRouteImport
       parentRoute: typeof EmpresaRoute
     }
+    '/empresa/promocoes': {
+      id: '/empresa/promocoes'
+      path: '/promocoes'
+      fullPath: '/empresa/promocoes'
+      preLoaderRoute: typeof EmpresaPromocoesRouteImport
+      parentRoute: typeof EmpresaRoute
+    }
     '/empresa/resumo': {
       id: '/empresa/resumo'
       path: '/resumo'
@@ -433,6 +471,7 @@ interface ClienteRouteChildren {
   ClientePerfilRoute: typeof ClientePerfilRoute
   ClientePremiosRoute: typeof ClientePremiosRoute
   ClienteQrRoute: typeof ClienteQrRoute
+  ClienteVitrineRoute: typeof ClienteVitrineRoute
   ClienteIndexRoute: typeof ClienteIndexRoute
 }
 
@@ -441,6 +480,7 @@ const ClienteRouteChildren: ClienteRouteChildren = {
   ClientePerfilRoute: ClientePerfilRoute,
   ClientePremiosRoute: ClientePremiosRoute,
   ClienteQrRoute: ClienteQrRoute,
+  ClienteVitrineRoute: ClienteVitrineRoute,
   ClienteIndexRoute: ClienteIndexRoute,
 }
 
@@ -452,6 +492,7 @@ interface EmpresaRouteChildren {
   EmpresaConfiguracoesRoute: typeof EmpresaConfiguracoesRoute
   EmpresaEquipeRoute: typeof EmpresaEquipeRoute
   EmpresaPremiosRoute: typeof EmpresaPremiosRoute
+  EmpresaPromocoesRoute: typeof EmpresaPromocoesRoute
   EmpresaResumoRoute: typeof EmpresaResumoRoute
   EmpresaIndexRoute: typeof EmpresaIndexRoute
 }
@@ -461,6 +502,7 @@ const EmpresaRouteChildren: EmpresaRouteChildren = {
   EmpresaConfiguracoesRoute: EmpresaConfiguracoesRoute,
   EmpresaEquipeRoute: EmpresaEquipeRoute,
   EmpresaPremiosRoute: EmpresaPremiosRoute,
+  EmpresaPromocoesRoute: EmpresaPromocoesRoute,
   EmpresaResumoRoute: EmpresaResumoRoute,
   EmpresaIndexRoute: EmpresaIndexRoute,
 }

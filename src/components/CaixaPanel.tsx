@@ -6,6 +6,9 @@ import { Button } from "@/components/ui/button";
 import { maskPhone, onlyDigits } from "@/lib/cadastro";
 import { maskReais, parseReais, pontosDaCompra } from "@/lib/caixa";
 import { InstallPwaBanner } from "@/components/InstallPwaBanner";
+import { useServerFn } from "@tanstack/react-start";
+import { redeemPromotionCode } from "@/lib/promotions.functions";
+import { promoBadge, promoStatus } from "@/lib/promotions";
 
 const QrScanner = lazy(() => import("@/components/QrScanner").then((m) => ({ default: m.QrScanner })));
 type Cliente = { id: string; full_name: string | null; instagram: string | null; points_balance: number };
@@ -30,7 +33,30 @@ export function CaixaPanel({ companyId }: { companyId: string }) {
     },
   });
 
-  const reset = () => { setCliente(null); setValor(""); setErro(null); setTelefone(""); };
+  const { data: dobro } = useQuery({
+    queryKey: ["empresa", "dobro", companyId],
+    queryFn: async () => {
+      const { data } = await supabase.from("promotions").select("status,starts_at,ends_at,max_uses,uses_count")
+        .eq("company_id", companyId).eq("kind", "pontos_dobro").eq("status", "ativa");
+      return (data ?? []).some((p) => promoStatus(p) === "ativa");
+    },
+    staleTime: 30_000,
+  });
+  const [codigo, setCodigo] = useState("");
+  const [promoOk, setPromoOk] = useState<string | null>(null);
+  const redeem = useServerFn(redeemPromotionCode);
+  const usarCodigo = useMutation({
+    mutationFn: async () => {
+      if (!cliente) throw new Error("Busque o cliente primeiro.");
+      const r = await redeem({ data: { companyId, customerId: cliente.id, code: codigo } });
+      if (!r.ok) throw new Error(r.message);
+      return r.promo;
+    },
+    onSuccess: (p) => { setErro(null); setCodigo(""); setPromoOk(`Promoção aplicada: ${p.title} (${promoBadge(p)}).`); },
+    onError: (e) => setErro(e.message),
+  });
+
+  const reset = () => { setCodigo(""); setPromoOk(null); setCliente(null); setValor(""); setErro(null); setTelefone(""); };
 
   const buscarTelefone = useMutation({
     mutationFn: async () => {
@@ -58,7 +84,7 @@ export function CaixaPanel({ companyId }: { companyId: string }) {
   const onScan = useCallback((t: string) => buscarQr.mutate(t), [buscarQr.mutate]);
 
   const valorNum = parseReais(valor);
-  const pts = pontosDaCompra(valorNum, Number(company?.points_per_real ?? 1));
+  const pts = pontosDaCompra(valorNum, Number(company?.points_per_real ?? 1)) * (dobro ? 2 : 1);
   const primeiroNome = (cliente?.full_name ?? "Cliente").split(" ")[0];
 
   const confirmar = useMutation({
@@ -137,6 +163,20 @@ export function CaixaPanel({ companyId }: { companyId: string }) {
             </div>
             <span className="shrink-0 rounded-full bg-secondary px-3 py-1 text-sm font-extrabold text-primary">Encontrada</span>
           </div>
+
+          <form className="space-y-2 rounded-3xl border border-border bg-card p-4" onSubmit={(e) => { e.preventDefault(); setErro(null); usarCodigo.mutate(); }}>
+            <label className="block">
+              <span className="mb-1.5 block text-sm font-bold text-foreground">Código da promoção (opcional)</span>
+              <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
+                <input className={`${inputCls} font-mono uppercase tracking-widest`} value={codigo} maxLength={12} placeholder="ABC123"
+                  onChange={(e) => { setCodigo(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "")); setErro(null); }} />
+                <Button type="submit" size="lg" className="h-14 rounded-2xl" disabled={usarCodigo.isPending || codigo.length < 4}>{usarCodigo.isPending ? "…" : "Validar"}</Button>
+              </div>
+            </label>
+            {promoOk && <p role="status" className="rounded-2xl bg-secondary px-4 py-3 text-sm font-bold text-primary">{promoOk}</p>}
+          </form>
+
+          {dobro && <p className="rounded-2xl bg-accent px-4 py-2 text-sm font-extrabold text-accent-foreground">Pontos em dobro ativo hoje!</p>}
 
           <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); setErro(null); confirmar.mutate(); }}>
             <label className="block">

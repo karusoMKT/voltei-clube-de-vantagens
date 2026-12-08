@@ -229,6 +229,137 @@ export type Database = {
         }
         Relationships: []
       }
+      promotion_codes: {
+        Row: {
+          code: string
+          company_id: string
+          created_at: string
+          customer_id: string
+          expires_at: string
+          id: string
+          promotion_id: string
+          used_at: string | null
+          used_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          code: string
+          company_id: string
+          created_at?: string
+          customer_id: string
+          expires_at: string
+          id?: string
+          promotion_id: string
+          used_at?: string | null
+          used_by?: string | null
+        }
+        Update: {
+          code?: string
+          company_id?: string
+          created_at?: string
+          customer_id?: string
+          expires_at?: string
+          id?: string
+          promotion_id?: string
+          used_at?: string | null
+          used_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "promotion_codes_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "promotion_codes_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "promotion_codes_promotion_id_fkey"
+            columns: ["promotion_id"]
+            isOneToOne: false
+            referencedRelation: "promotions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      promotions: {
+        Row: {
+          buy_qty: number | null
+          company_id: string
+          created_at: string
+          description: string | null
+          discount_type: string | null
+          discount_value: number | null
+          ends_at: string
+          gift: string | null
+          id: string
+          kind: string
+          max_uses: number | null
+          pay_qty: number | null
+          per_customer_limit: number
+          starts_at: string
+          status: string
+          title: string
+          updated_at: string
+          uses_count: number
+        }
+        ComputedFields: never
+        Insert: {
+          buy_qty?: number | null
+          company_id: string
+          created_at?: string
+          description?: string | null
+          discount_type?: string | null
+          discount_value?: number | null
+          ends_at: string
+          gift?: string | null
+          id?: string
+          kind: string
+          max_uses?: number | null
+          pay_qty?: number | null
+          per_customer_limit?: number
+          starts_at?: string
+          status?: string
+          title: string
+          updated_at?: string
+          uses_count?: number
+        }
+        Update: {
+          buy_qty?: number | null
+          company_id?: string
+          created_at?: string
+          description?: string | null
+          discount_type?: string | null
+          discount_value?: number | null
+          ends_at?: string
+          gift?: string | null
+          id?: string
+          kind?: string
+          max_uses?: number | null
+          pay_qty?: number | null
+          per_customer_limit?: number
+          starts_at?: string
+          status?: string
+          title?: string
+          updated_at?: string
+          uses_count?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "promotions_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       redemptions: {
         Row: {
           code: string
@@ -640,6 +771,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      encerrar_promocao: { Args: { _id: string }; Returns: undefined }
       entregar_resgate: { Args: { _redemption_id: string }; Returns: undefined }
       enviar_foto: {
         Args: { _company_id: string; _image_path: string }
@@ -681,6 +813,25 @@ export type Database = {
       }
       meu_codigo_indicacao: { Args: { _company_id?: string }; Returns: string }
       participar_clube: { Args: { _company_id: string }; Returns: undefined }
+      promocoes_vitrine: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          buy_qty: number
+          company_id: string
+          company_name: string
+          description: string
+          discount_type: string
+          discount_value: number
+          ends_at: string
+          gift: string
+          id: string
+          kind: string
+          pay_qty: number
+          title: string
+        }[]
+      }
+      publicar_promocao: { Args: { _id: string }; Returns: undefined }
+      quero_promocao: { Args: { _promotion_id: string }; Returns: Json }
       recusar_foto: { Args: { _submission_id: string }; Returns: undefined }
       resgatar_premio: { Args: { _reward_id: string }; Returns: string }
       responder_pesquisa: {
@@ -707,9 +858,32 @@ export type Database = {
         }
         Returns: undefined
       }
+      salvar_promocao: {
+        Args: {
+          _buy_qty: number
+          _company_id: string
+          _description: string
+          _discount_type: string
+          _discount_value: number
+          _ends_at: string
+          _gift: string
+          _kind: string
+          _max_uses: number
+          _pay_qty: number
+          _per_customer_limit: number
+          _publish: boolean
+          _starts_at: string
+          _title: string
+        }
+        Returns: string
+      }
       salvar_regra_pontos: {
         Args: { _company_id: string; _points_per_real: number }
         Returns: undefined
+      }
+      usar_codigo_promocao: {
+        Args: { _code: string; _company_id: string; _customer_id: string }
+        Returns: Json
       }
     }
     Enums: {

@@ -1,7 +1,8 @@
 import { useEffect } from "react";
 import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { Store, CheckCircle2, Gift, BarChart3, Users, Settings } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { Store, CheckCircle2, Gift, BarChart3, Users, Settings, Tag } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { supabase } from "@/integrations/supabase/client";
 import { signOutAndLeave } from "@/lib/logout";
@@ -43,11 +44,18 @@ function Layout() {
       tabs={[
         { to: "/empresa", label: "Caixa", icon: Store, exact: true },
         { to: "/empresa/aprovar", label: "Aprovar", icon: CheckCircle2 },
+        { to: "/empresa/promocoes", label: "Promoções", icon: Tag },
         { to: "/empresa/premios", label: "Prêmios", icon: Gift },
         { to: "/empresa/resumo", label: "Resumo", icon: BarChart3 },
-        { to: "/empresa/equipe", label: "Equipe", icon: Users },
-        { to: "/empresa/configuracoes", label: "Config.", icon: Settings },
       ]}
+      beforeContent={
+        <nav aria-label="Atalhos da loja" className="flex gap-2 px-5 pt-3">
+          {([["/empresa/equipe", "Equipe", Users], ["/empresa/configuracoes", "Config.", Settings]] as const).map(([to, label, Icon]) => (
+            <Link key={to} to={to} className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-border bg-card px-4 text-sm font-extrabold text-muted-foreground" activeProps={{ className: "border-primary text-primary" }}>
+              <Icon className="h-4 w-4" />{label}
+            </Link>))}
+        </nav>
+      }
     />
   );
 }
