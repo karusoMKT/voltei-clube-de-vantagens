@@ -11,7 +11,7 @@ export function PhotoActionCard({ points, instagram, pending }: { points: number
         <span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-secondary text-primary">
           <Camera className="h-5 w-5" />
         </span>
-        Poste no Instagram e ganhe <span className="text-primary">+{points} pontos</span>
+        Poste no Instagram e ganhe <span className="whitespace-nowrap text-primary">+{points} pontos</span>
       </p>
       <ol className="mt-4 space-y-3">
         {photoSteps(instagram).map((step, i) => (
