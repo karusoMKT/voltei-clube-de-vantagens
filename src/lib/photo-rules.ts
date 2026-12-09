@@ -16,3 +16,13 @@ export function photoDimensions(width: number, height: number) {
   const ratio = Math.min(1, MAX_PHOTO_SIDE / Math.max(width, height));
   return { width: Math.max(1, Math.round(width * ratio)), height: Math.max(1, Math.round(height * ratio)) };
 }
+
+/** Passo a passo mostrado ao cliente para ganhar os pontos da foto. */
+export function photoSteps(instagram: string | null | undefined) {
+  const handle = instagram?.trim();
+  return [
+    "Poste uma foto ou story no seu Instagram",
+    handle ? `Marque a loja ${handle}` : "Marque o @ da loja",
+    "Tire um print da postagem e envie aqui",
+  ];
+}

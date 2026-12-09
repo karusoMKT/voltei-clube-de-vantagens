@@ -8,7 +8,7 @@ export const getSatisfactionSettings = createServerFn({ method: "GET" })
   .handler(async ({ data, context }) => {
     const { data: owner } = await context.supabase.rpc("is_owner_of", { _company: data.companyId });
     if (!owner) throw new Error("Você não tem acesso às configurações desta loja.");
-    const { data: company, error } = await context.supabase.from("companies").select("google_review_url,google_review_points,points_photo,referral_points,points_per_real,plan,active").eq("id",data.companyId).single();
+    const { data: company, error } = await context.supabase.from("companies").select("google_review_url,google_review_points,points_photo,referral_points,points_per_real,instagram,plan,active").eq("id",data.companyId).single();
     if (error) throw new Error("Não conseguimos carregar as configurações.");
     return company;
   });
@@ -34,6 +34,6 @@ export const saveActionSettings = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => actionSettingsSchema.parse(input))
   .handler(async ({ data, context }) => {
-    const { error } = await context.supabase.rpc("salvar_pontos_acoes", { _company_id: data.companyId, _photo: data.photo, _survey: data.survey, _referral: data.referral, _rate: data.rate, _url: data.url });
+    const { error } = await context.supabase.rpc("salvar_pontos_acoes", { _company_id: data.companyId, _photo: data.photo, _survey: data.survey, _referral: data.referral, _rate: data.rate, _url: data.url, _instagram: data.instagram || null });
     return error ? { ok: false, message: error.message } : { ok: true, message: "Pontos por ação salvos!" };
   });

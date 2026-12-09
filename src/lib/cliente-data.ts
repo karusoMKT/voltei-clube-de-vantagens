@@ -17,12 +17,12 @@ export const clienteQuery = queryOptions({
     const { data: profile, error } = await supabase.from("profiles").select("id, full_name, qr_token, instagram, city").eq("id", id).single();
     if (error) throw error;
     const { data: rows, error: membershipError } = await supabase.from("memberships")
-      .select("company_id, points_balance, companies(name, logo_url, city, points_photo, plan, active, google_review_url, google_review_points)")
+      .select("company_id, points_balance, companies(name, logo_url, city, instagram, points_photo, plan, active, google_review_url, google_review_points)")
       .eq("customer_id", id).order("created_at");
     if (membershipError) throw membershipError;
     const memberships = (rows ?? []).filter((m) => m.companies?.active).map((m) => ({
       companyId: m.company_id, balance: m.points_balance, companyName: m.companies?.name ?? "",
-      logoUrl: m.companies?.logo_url ?? null, city: m.companies?.city ?? null,
+      logoUrl: m.companies?.logo_url ?? null, city: m.companies?.city ?? null, instagram: m.companies?.instagram ?? null,
       photoPoints: m.companies?.points_photo ?? 30, photoEnabled: m.companies?.plan === "premium",
       surveyEnabled: m.companies?.plan === "premium", surveyPoints: m.companies?.google_review_points ?? 30,
       googleUrl: m.companies?.google_review_url ?? null,
