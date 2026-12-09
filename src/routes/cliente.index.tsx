@@ -62,8 +62,6 @@ function Inicio() {
 
       <InviteCard customerId={data.profile.id} />
 
-      <PartnerStores />
-
       {m?.photoEnabled && <PhotoActionCard points={m.photoPoints} instagram={m.instagram} pending={!!pendingPhoto} />}
       {m?.surveyEnabled && <SatisfactionCard key={m.companyId} companyId={m.companyId} userId={data.profile.id} points={m.surveyPoints} url={m.googleUrl} />}
 
@@ -91,6 +89,8 @@ function Inicio() {
           <Empty>Suas compras e resgates aparecem aqui.</Empty>
         )}
       </section>
+
+      <PartnerStores />
     </div>
   );
 }
