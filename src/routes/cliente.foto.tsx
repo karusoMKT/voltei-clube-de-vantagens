@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Loading } from "@/components/Empty";
 import { photosQuery } from "@/lib/cliente-data";
 import { preparePhoto } from "@/lib/photo-image";
+import { photoSteps } from "@/lib/photo-rules";
 import { uploadPhoto } from "@/lib/photo.functions";
 
 export const Route = createFileRoute("/cliente/foto")({
@@ -58,7 +59,7 @@ function Foto() {
     <Button asChild variant="ghost" className="h-12 px-0 text-primary"><Link to="/cliente"><ArrowLeft /> Início</Link></Button>
     <h1 className="text-2xl font-extrabold leading-tight text-foreground">Envie o print da sua marcação</h1>
     <ol className="space-y-4 rounded-3xl bg-card p-5">
-      {["Poste uma foto ou story marcando o @ da loja", "Tire um print da marcação", "Envie o print aqui"].map((step, i) =>
+      {photoSteps(data.membership?.instagram).map((step, i) =>
         <li key={step} className="flex items-center gap-3 text-sm font-semibold"><span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-secondary text-primary">{i + 1}</span>{step}</li>)}
     </ol>
     {pending || upload.isSuccess ? <div role="status" className="flex gap-3 rounded-2xl bg-secondary p-5 font-bold"><CheckCircle2 className="h-6 w-6 shrink-0 text-primary" />Foto enviada, aguardando aprovação.</div> : <>

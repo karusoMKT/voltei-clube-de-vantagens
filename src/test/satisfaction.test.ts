@@ -4,7 +4,12 @@ const companyId = "00000000-0000-4000-8000-000000000001";
 describe("pesquisa Premium", () => {
   it("uses the requested default of 30 points", () => expect(satisfactionSettingsSchema.parse({ companyId, url: "" }).points).toBe(30));
   it("defaults action points to photo 30, survey 30 and referral 50", () => {
-    expect(actionSettingsSchema.parse({ companyId, url: "", rate: 1 })).toEqual({ companyId, url: "", rate: 1, photo: 30, survey: 30, referral: 50 });
+    expect(actionSettingsSchema.parse({ companyId, url: "", rate: 1 })).toEqual({ companyId, url: "", rate: 1, photo: 30, survey: 30, referral: 50, instagram: "" });
+  });
+  it("normalizes the store Instagram and keeps it optional", () => {
+    expect(actionSettingsSchema.parse({ companyId, url: "", rate: 1, instagram: "  @@Sorveteria.Modelo " }).instagram).toBe("@sorveteria.modelo");
+    expect(actionSettingsSchema.parse({ companyId, url: "", rate: 1, instagram: "" }).instagram).toBe("");
+    for (const value of ["sorveteria!", "@sorveteria modelo", "@a".repeat(31)]) expect(actionSettingsSchema.safeParse({ companyId, url: "", rate: 1, instagram: value }).success).toBe(false);
   });
   for (const action of ["photo", "survey", "referral"] as const) {
     it(`${action} accepts zero and rejects negative or fractional points`, () => {

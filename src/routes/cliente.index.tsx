@@ -1,12 +1,11 @@
 import { PartnerStores } from "@/components/PartnerStores";
 import { useCustomerWallet } from "@/components/CustomerWallet";
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { ImagePlus } from "lucide-react";
+import { createFileRoute } from "@tanstack/react-router";
+import { PhotoActionCard } from "@/components/PhotoActionCard";
 import { TodayPromos } from "@/components/TodayPromos";
 import { InviteCard } from "@/components/InviteCard";
 import { SatisfactionCard } from "@/components/SatisfactionCard";
 import { GoogleInvitation } from "@/components/GoogleInvitation";
-import { Button } from "@/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
 import { Empty, Loading } from "@/components/Empty";
 import { firstName, historicoQuery, photosQuery, proximoPremio, tipoLabel } from "@/lib/cliente-data";
@@ -64,12 +63,12 @@ function Inicio() {
 
       <PartnerStores />
 
-      {m?.photoEnabled && <Button asChild variant="hero" size="xl"><Link to="/cliente/foto"><ImagePlus />Enviar foto (+{m.photoPoints} pontos)</Link></Button>}
+      {m?.photoEnabled && <PhotoActionCard points={m.photoPoints} instagram={m.instagram} pending={!!photos?.some((p) => p.status === "pendente")} />}
       {m?.surveyEnabled && <SatisfactionCard key={m.companyId} companyId={m.companyId} userId={data.profile.id} points={m.surveyPoints} url={m.googleUrl} />}
 
       <section>
         <h2 className="mb-3 text-lg font-extrabold text-foreground">Histórico recente</h2>
-        {photos?.filter((p) => p.status === "pendente").map((p) => <p key={p.id} className="mb-3 rounded-2xl bg-secondary px-4 py-3 text-sm font-bold">Foto enviada, aguardando aprovação.<span className="mt-1 block font-normal text-muted-foreground">{fmtData(p.created_at)}</span></p>)}
+        {photos && photos.length > 0 && <p className="mb-3 rounded-2xl bg-secondary px-4 py-3 text-sm font-bold">Foto enviada, aguardando aprovação.<span className="mt-1 block font-normal text-muted-foreground">{fmtData(photos[0].created_at)}</span></p>}
         {historico && historico.length > 0 ? (
           <ul className="divide-y divide-border overflow-hidden rounded-3xl border border-border bg-card">
             {historico.map((t) => (

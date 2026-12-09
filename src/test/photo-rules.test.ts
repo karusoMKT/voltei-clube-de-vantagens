@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MAX_PHOTO_BYTES, photoDimensions, validatePhotoFile } from "@/lib/photo-rules";
+import { MAX_PHOTO_BYTES, photoDimensions, photoSteps, validatePhotoFile } from "@/lib/photo-rules";
 
 describe("photo image rules", () => {
   it("accepts only JPG, PNG and WebP", () => {
@@ -15,5 +15,16 @@ describe("photo image rules", () => {
     expect(photoDimensions(3200, 2400)).toEqual({ width: 1600, height: 1200 });
     expect(photoDimensions(1200, 2400)).toEqual({ width: 800, height: 1600 });
     expect(photoDimensions(800, 600)).toEqual({ width: 800, height: 600 });
+  });
+  it("shows the three steps with the store handle when the store has one", () => {
+    expect(photoSteps("@sorveteria")).toEqual([
+      "Poste uma foto ou story no seu Instagram",
+      "Marque a loja @sorveteria",
+      "Tire um print da postagem e envie aqui",
+    ]);
+  });
+  it("asks for the store @ when the store has not set one", () => {
+    for (const handle of [null, undefined, "   "]) expect(photoSteps(handle)[1]).toBe("Marque o @ da loja");
+    expect(photoSteps(null)).toHaveLength(3);
   });
 });

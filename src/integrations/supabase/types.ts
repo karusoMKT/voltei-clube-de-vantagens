@@ -23,6 +23,7 @@ export type Database = {
           google_review_points: number
           google_review_url: string | null
           id: string
+          instagram: string | null
           logo_url: string | null
           monthly_fee: number
           name: string
@@ -42,6 +43,7 @@ export type Database = {
           google_review_points?: number
           google_review_url?: string | null
           id?: string
+          instagram?: string | null
           logo_url?: string | null
           monthly_fee?: number
           name: string
@@ -60,6 +62,7 @@ export type Database = {
           google_review_points?: number
           google_review_url?: string | null
           id?: string
+          instagram?: string | null
           logo_url?: string | null
           monthly_fee?: number
           name?: string
@@ -914,6 +917,7 @@ export type Database = {
       salvar_pontos_acoes: {
         Args: {
           _company_id: string
+          _instagram: string
           _photo: number
           _rate: number
           _referral: number
