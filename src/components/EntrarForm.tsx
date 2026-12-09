@@ -46,6 +46,7 @@ export function EntrarForm({ slug, companyName, refCode, showInstall }: { slug?:
   const [errors, setErrors] = useState<Errors>({});
   const [loading, setLoading] = useState(false);
   const [forgot, setForgot] = useState(false);
+  const [checking, setChecking] = useState(true);
   const navigate = useNavigate();
   const signup = useServerFn(criarConta);
 
@@ -53,7 +54,8 @@ export function EntrarForm({ slug, companyName, refCode, showInstall }: { slug?:
   useEffect(() => {
     let alive = true;
     getSessionInfo().then(async (info) => {
-      if (!alive || !info) return;
+      if (!alive) return;
+      if (!info) { setChecking(false); return; }
       if (linkRef && info.role === "cliente") await applyInvite();
       navigate({ to: homeFor(info.role), replace: true });
     });
@@ -122,6 +124,15 @@ export function EntrarForm({ slug, companyName, refCode, showInstall }: { slug?:
       await goHome();
       setLoading(false);
     }
+  }
+
+  if (checking) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4" role="status" aria-label="Carregando">
+        <img src="/voltei-logo.png" alt="Voltei" className="h-10 w-auto" />
+        <span className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+      </div>
+    );
   }
 
   return (

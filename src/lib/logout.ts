@@ -1,5 +1,6 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { clearSessionCache } from "@/lib/session";
 
 export type GoToEntrar = (opts: { to: "/entrar"; replace: true }) => unknown;
 
@@ -17,6 +18,7 @@ export async function signOutAndLeave({
 }): Promise<void> {
   await queryClient.cancelQueries();
   queryClient.clear();
+  clearSessionCache();
   try {
     await supabase.auth.signOut();
   } finally {

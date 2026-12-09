@@ -9,11 +9,12 @@ import { getSessionInfo, homeFor, isStaff } from "@/lib/session";
 
 export const Route = createFileRoute("/caixa")({
   ssr: false,
-  beforeLoad: async () => {
+  beforeLoad: async ({ context }) => {
     const info = await getSessionInfo();
     if (!info) throw redirect({ to: "/entrar" });
     if (!isStaff(info.role) || !info.companyId) throw redirect({ to: homeFor(info.role) });
-    const { data: company } = await supabase.from("companies").select("name,logo_url,city").eq("id", info.companyId).maybeSingle();
+    const companyId = info.companyId;
+    const company = await context.queryClient.ensureQueryData({ queryKey: ["layout-company-caixa", companyId], staleTime: 60_000, queryFn: async () => (await supabase.from("companies").select("name,logo_url,city").eq("id", companyId).maybeSingle()).data });
     return { companyId: info.companyId, company: company ?? undefined };
   },
   component: Layout,

@@ -10,11 +10,12 @@ import { getSessionInfo, homeFor } from "@/lib/session";
 
 export const Route = createFileRoute("/empresa")({
   ssr: false,
-  beforeLoad: async () => {
+  beforeLoad: async ({ context }) => {
     const info = await getSessionInfo();
     if (!info) throw redirect({ to: "/entrar" });
     if (info.role !== "dono" || !info.companyId) throw redirect({ to: homeFor(info.role) === "/empresa" ? "/cliente" : homeFor(info.role) });
-    const { data: c } = await supabase.from("companies").select("plan,name,logo_url,city").eq("id", info.companyId).maybeSingle();
+    const companyId = info.companyId;
+    const c = await context.queryClient.ensureQueryData({ queryKey: ["layout-company", companyId], staleTime: 60_000, queryFn: async () => (await supabase.from("companies").select("plan,name,logo_url,city").eq("id", companyId).maybeSingle()).data });
     return { userId: info.userId, companyId: info.companyId, plan: c?.plan ?? "basic", company: c ?? undefined };
   },
   component: Layout,

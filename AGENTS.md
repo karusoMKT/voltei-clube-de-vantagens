@@ -50,3 +50,6 @@ use the editor.
 - Promotions: writes only via owner/admin RPCs (salvar/publicar/encerrar_promocao); codes via quero_promocao and staff-only usar_codigo_promocao, which lock rows to enforce expiry, single use and limits; lancar_compra doubles points when a pontos_dobro promo is active — so clients never choose payouts.
 - Premium summary: recovered sales/ranking/inactive computed only in resumo_premium (owner/admin); reactivation_actions written by registrar_reativacao and quero_promocao; premiar_cliente awards points or rewards — mirrored in src/lib/premium-summary.ts for tests.
 - Customer self-deletion anonymizes the profile and disables the auth login (server fn deleteMyProfile, cliente only) instead of deleting rows, so purchase/redemption/referral history keeps its references.
+
+- Session info is cached in memory in src/lib/session.ts and kept on transient network errors; cleared only on sign-out or a definitive auth rejection, so reopening offline does not log users out.
+- QueryClient defaults to 60s staleTime and 10min gcTime; realtime channels invalidate on real changes, so revisited tabs render from cache.

@@ -6,11 +6,12 @@ const { getUser, getSession, from, maybeSingle } = vi.hoisted(() => ({
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: { auth: { getUser, getSession }, from },
 }));
-import { getSessionInfo, isStaff } from "@/lib/session";
+import { clearSessionCache, getSessionInfo, isStaff } from "@/lib/session";
 
 describe("protected roles", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    clearSessionCache();
     getSession.mockResolvedValue({ data: { session: { access_token: "tok" } } });
     getUser.mockResolvedValue({ data: { user: { id: "user-1" } }, error: null });
     from.mockReturnValue({ select: () => ({ eq: () => ({ maybeSingle }) }) });
@@ -43,6 +44,17 @@ describe("protected roles", () => {
   it("stays on the login screen when the session check throws", async () => {
     getSession.mockRejectedValue(new Error("offline"));
     expect(await getSessionInfo()).toBeNull();
+  });
+  it("keeps a known user signed in when the network drops on reopen", async () => {
+    maybeSingle.mockResolvedValue({ data: { role: "cliente", company_id: null }, error: null });
+    await getSessionInfo();
+    getSession.mockRejectedValue(new TypeError("Failed to fetch"));
+    expect(await getSessionInfo()).toEqual({ userId: "user-1", role: "cliente", companyId: null });
+  });
+  it("does not re-query roles on every screen change", async () => {
+    maybeSingle.mockResolvedValue({ data: { role: "dono", company_id: "c1" }, error: null });
+    await getSessionInfo(); await getSessionInfo();
+    expect(getUser).toHaveBeenCalledTimes(1);
   });
   it("only funcionario and dono are store staff", () => {
     expect(isStaff("funcionario")).toBe(true);
