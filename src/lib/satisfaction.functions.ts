@@ -34,6 +34,6 @@ export const saveActionSettings = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => actionSettingsSchema.parse(input))
   .handler(async ({ data, context }) => {
-    const { error } = await context.supabase.rpc("salvar_pontos_acoes", { _company_id: data.companyId, _photo: data.photo, _survey: data.survey, _referral: data.referral, _rate: data.rate, _url: data.url, _instagram: data.instagram || null });
+    const { error } = await context.supabase.rpc("salvar_pontos_acoes", { _company_id: data.companyId, _photo: data.photo, _survey: data.survey, _referral: data.referral, _rate: data.rate, _url: data.url, _instagram: data.instagram });
     return error ? { ok: false, message: error.message } : { ok: true, message: "Pontos por ação salvos!" };
   });

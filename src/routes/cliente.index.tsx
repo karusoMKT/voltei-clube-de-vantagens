@@ -35,6 +35,7 @@ function Inicio() {
   const balance = m?.balance ?? 0;
   const prox = proximoPremio(balance, data.rewards);
   const pct = prox ? Math.min(100, Math.round((balance / prox.cost_points) * 100)) : 100;
+  const pendingPhoto = photos?.find((p) => p.status === "pendente") ?? null;
 
   return (
     <div className="space-y-6 px-5 pt-6">
@@ -63,12 +64,12 @@ function Inicio() {
 
       <PartnerStores />
 
-      {m?.photoEnabled && <PhotoActionCard points={m.photoPoints} instagram={m.instagram} pending={!!photos?.some((p) => p.status === "pendente")} />}
+      {m?.photoEnabled && <PhotoActionCard points={m.photoPoints} instagram={m.instagram} pending={!!pendingPhoto} />}
       {m?.surveyEnabled && <SatisfactionCard key={m.companyId} companyId={m.companyId} userId={data.profile.id} points={m.surveyPoints} url={m.googleUrl} />}
 
       <section>
         <h2 className="mb-3 text-lg font-extrabold text-foreground">Histórico recente</h2>
-        {photos && photos.length > 0 && <p className="mb-3 rounded-2xl bg-secondary px-4 py-3 text-sm font-bold">Foto enviada, aguardando aprovação.<span className="mt-1 block font-normal text-muted-foreground">{fmtData(photos[0].created_at)}</span></p>}
+        {pendingPhoto && <p className="mb-3 rounded-2xl bg-secondary px-4 py-3 text-sm font-bold">Foto enviada, aguardando aprovação.<span className="mt-1 block font-normal text-muted-foreground">{fmtData(pendingPhoto.created_at)}</span></p>}
         {historico && historico.length > 0 ? (
           <ul className="divide-y divide-border overflow-hidden rounded-3xl border border-border bg-card">
             {historico.map((t) => (
