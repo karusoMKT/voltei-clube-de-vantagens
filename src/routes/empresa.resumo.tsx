@@ -1,12 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
-import { Users, ShoppingBag, Sparkles, Gift, MessageCircle } from "lucide-react";
+import { Users, UserPlus, Sparkles, Gift, MessageCircle } from "lucide-react";
 import { PlanLock } from "@/components/PlanLock";
 import { Button } from "@/components/ui/button";
 import { Empty, Loading } from "@/components/Empty";
-import { getCompanySummary } from "@/lib/company-panels.functions";
-import { whatsappReturn } from "@/lib/company-panels";
+import { getClubMetrics, getCompanySummary } from "@/lib/company-panels.functions";
+import { SUMMARY_PERIODS, whatsappReturn, type SummaryPeriod } from "@/lib/company-panels";
+import { useState } from "react";
 import { PremiumSummary } from "@/components/PremiumSummary";
 import { Lock } from "lucide-react";
 
@@ -31,19 +32,15 @@ function Resumo() {
   if (isPending) return <Loading />;
   if (error || !data) return <div role="alert" className="px-5 pt-6">{error?.message ?? "Não conseguimos carregar o resumo."}</div>;
   const month = new Date(`${data.month}-15T12:00:00-03:00`).toLocaleDateString("pt-BR", { month: "long", year: "numeric", timeZone: "America/Sao_Paulo" });
-  const metrics = [
-    { label: "Clientes no clube", value: data.customers, icon: Users },
-    { label: "Compras com pontos", value: data.purchases, icon: ShoppingBag },
-    { label: "Pontos dados", value: data.points, icon: Sparkles },
-    { label: "Prêmios resgatados", value: data.redemptions, icon: Gift },
-  ];
+  const header = <div><h1 className="text-3xl font-extrabold">Resumo</h1><p className="mt-1 capitalize text-muted-foreground">{month}</p></div>;
   if (data.premium) return <div className="space-y-4 px-5 pt-6">
-    <div><h1 className="text-3xl font-extrabold">Resumo do mês</h1><p className="mt-1 capitalize text-muted-foreground">{month}</p></div>
+    {header}
+    <ClubMetrics companyId={companyId} />
     <PremiumSummary companyId={companyId} companyName={data.companyName} />
   </div>;
   return <div className="space-y-6 px-5 pt-6">
-    <div><h1 className="text-3xl font-extrabold">Resumo do mês</h1><p className="mt-1 capitalize text-muted-foreground">{month}</p></div>
-    <div className="grid grid-cols-2 gap-3">{metrics.map(({ label, value, icon: Icon }) => <div key={label} className="min-h-36 rounded-3xl border border-border bg-card p-4"><Icon className="mb-2 h-5 w-5 text-primary" /><p className="break-all text-3xl font-extrabold text-primary">{value.toLocaleString("pt-BR")}</p><p className="mt-1 text-sm font-bold">{label}</p></div>)}</div>
+    {header}
+    <ClubMetrics companyId={companyId} />
     <section aria-label="Prévia Premium" className="relative overflow-hidden rounded-3xl bg-primary p-6 text-primary-foreground">
       <div aria-hidden className="select-none blur-sm"><p className="text-sm font-bold">O Voltei trouxe para você</p><p className="text-5xl font-extrabold">R$ 1.280</p><p className="text-sm">em vendas de clientes recuperados</p></div>
       <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-primary/70 p-4 text-center">
@@ -66,4 +63,24 @@ function Resumo() {
       })}</ul>}
     </section></>}
   </div>;
+}
+
+function ClubMetrics({ companyId }: { companyId: string }) {
+  const [period, setPeriod] = useState<SummaryPeriod>("mes");
+  const fetchMetrics = useServerFn(getClubMetrics);
+  const { data, isPending, error } = useQuery({ queryKey: ["empresa", "metricas", companyId, period], queryFn: () => fetchMetrics({ data: { companyId, period } }), refetchInterval: 60000 });
+  const fmt = (v: number) => v.toLocaleString("pt-BR");
+  const cards = data ? [
+    { label: "Clientes no clube", value: fmt(data.customers), hint: "total de membros", icon: Users },
+    { label: "Novos clientes", value: fmt(data.newCustomers), hint: "entraram no período", icon: UserPlus },
+    { label: "Pontos distribuídos", value: fmt(data.pointsGiven), hint: "creditados no período", icon: Sparkles },
+    { label: "Pontos resgatados", value: fmt(data.pointsRedeemed), hint: `${fmt(data.redemptions)} ${data.redemptions === 1 ? "prêmio resgatado" : "prêmios resgatados"}`, icon: Gift },
+  ] : [];
+  return <section aria-label="Métricas do clube" className="space-y-3">
+    <div role="group" aria-label="Período" className="grid grid-cols-4 gap-1 rounded-2xl bg-secondary p-1">
+      {SUMMARY_PERIODS.map((p) => <button key={p.value} type="button" aria-pressed={period === p.value} onClick={() => setPeriod(p.value)} className={`min-h-11 rounded-xl px-1 text-sm font-extrabold transition-colors ${period === p.value ? "bg-card text-primary shadow-sm" : "text-muted-foreground"}`}>{p.label}</button>)}
+    </div>
+    {isPending ? <Loading /> : error || !data ? <div role="alert">{error?.message ?? "Não conseguimos carregar as métricas."}</div> :
+      <div className="grid grid-cols-2 gap-3">{cards.map(({ label, value, hint, icon: Icon }) => <div key={label} className="rounded-3xl border border-border bg-card p-4"><Icon className="mb-2 h-5 w-5 text-primary" /><p className="break-all text-3xl font-extrabold text-primary">{value}</p><p className="mt-1 text-sm font-bold">{label}</p><p className="text-xs text-muted-foreground">{hint}</p></div>)}</div>}
+  </section>;
 }

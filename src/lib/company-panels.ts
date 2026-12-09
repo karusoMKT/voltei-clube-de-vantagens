@@ -32,3 +32,14 @@ export const summarySchema = z.object({
   month: z.string(), customers: z.number(), purchases: z.number(), points: z.number(), redemptions: z.number(),
   inactive: z.array(z.object({ id: z.string(), name: z.string().nullable(), phone: z.string().nullable(), balance: z.number(), lastPurchase: z.string().nullable() })),
 });
+export const SUMMARY_PERIODS = [
+  { value: "mes", label: "Este mês" },
+  { value: "7d", label: "7 dias" },
+  { value: "30d", label: "30 dias" },
+  { value: "total", label: "Total" },
+] as const;
+export type SummaryPeriod = (typeof SUMMARY_PERIODS)[number]["value"];
+export const summaryPeriodSchema = z.enum(["mes", "7d", "30d", "total"]);
+export const clubMetricsSchema = z.object({
+  customers: z.number(), newCustomers: z.number(), pointsGiven: z.number(), pointsRedeemed: z.number(), redemptions: z.number(),
+});

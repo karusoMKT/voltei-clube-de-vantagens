@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { rateSchema, rewardSchema, summarySchema } from "./company-panels";
+import { clubMetricsSchema, rateSchema, rewardSchema, summaryPeriodSchema, summarySchema } from "./company-panels";
 import { awardSchema, premiumSummarySchema } from "./premium-summary";
 
 const companySchema = z.object({ companyId: z.string().uuid() });
@@ -60,6 +60,14 @@ export const getCompanySummary = createServerFn({ method: "GET" })
       top = (rows ?? []).map((r) => ({ id: r.customer_id, name: r.profiles?.full_name ?? null, balance: r.points_balance }));
     }
     return { ...parsed, inactive: premium ? parsed.inactive : [], premium, top, companyName: company?.name ?? "" };
+  });
+export const getClubMetrics = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => companySchema.extend({ period: summaryPeriodSchema }).parse(input))
+  .handler(async ({ data, context }) => {
+    const { data: res, error } = await context.supabase.rpc("metricas_clube", { _company_id: data.companyId, _period: data.period });
+    if (error) throw new Error(error.message);
+    return clubMetricsSchema.parse(res);
   });
 export const getPremiumSummary = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])

@@ -854,6 +854,10 @@ export type Database = {
           state: string
         }[]
       }
+      metricas_clube: {
+        Args: { _company_id: string; _period: string }
+        Returns: Json
+      }
       meu_codigo_indicacao: { Args: { _company_id?: string }; Returns: string }
       participar_clube: { Args: { _company_id: string }; Returns: undefined }
       premiar_cliente: {
