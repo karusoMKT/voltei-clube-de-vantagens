@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { criarConta } from "@/lib/auth.functions";
 import { getSessionInfo, homeFor } from "@/lib/session";
 import { CityPicker } from "@/components/CityPicker";
+import { CompanyWhatsappLink } from "@/components/CompanyWhatsappLink";
 import { InstallPwaBanner } from "@/components/InstallPwaBanner";
 import { acceptInvite } from "@/lib/referral.functions";
 import { normalizeRefCode } from "@/lib/referral";
@@ -38,7 +39,7 @@ function firstErrors(issues: { path: (string | number)[]; message: string }[]): 
   return out;
 }
 
-export function EntrarForm({ slug, companyName, refCode, showInstall }: { slug?: string | undefined; companyName?: string | undefined; refCode?: string | undefined; showInstall?: boolean }) {
+export function EntrarForm({ slug, companyName, refCode, showInstall, showCompanyLink }: { slug?: string | undefined; companyName?: string | undefined; refCode?: string | undefined; showInstall?: boolean; showCompanyLink?: boolean }) {
   const linkRef = normalizeRefCode(refCode);
   const accept = useServerFn(acceptInvite);
   const [mode, setMode] = useState<"cadastro" | "entrada">(slug || linkRef ? "cadastro" : "entrada");
@@ -216,6 +217,8 @@ export function EntrarForm({ slug, companyName, refCode, showInstall }: { slug?:
           )}
         </div>
       )}
+
+      {showCompanyLink && <CompanyWhatsappLink variant="text" />}
 
       {showInstall && <InstallPwaBanner className="mt-6" />}
 

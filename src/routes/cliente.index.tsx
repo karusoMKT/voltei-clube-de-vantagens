@@ -2,6 +2,7 @@ import { PartnerStores } from "@/components/PartnerStores";
 import { useCustomerWallet } from "@/components/CustomerWallet";
 import { createFileRoute } from "@tanstack/react-router";
 import { ExternalLink, Instagram } from "lucide-react";
+import { CompanyWhatsappLink } from "@/components/CompanyWhatsappLink";
 import { PhotoActionCard } from "@/components/PhotoActionCard";
 import { TodayPromos } from "@/components/TodayPromos";
 import { InviteCard } from "@/components/InviteCard";
@@ -111,6 +112,8 @@ function Inicio() {
           </span>
         </div>
       </a>
+
+      <CompanyWhatsappLink variant="card" />
     </div>
   );
 }
