@@ -218,8 +218,6 @@ export function EntrarForm({ slug, companyName, refCode, showInstall, showCompan
         </div>
       )}
 
-      {showCompanyLink && <CompanyWhatsappLink variant="text" />}
-
       {showInstall && <InstallPwaBanner className="mt-6" />}
 
       <div className="mt-auto pt-8 text-center text-sm text-muted-foreground">
@@ -228,6 +226,7 @@ export function EntrarForm({ slug, companyName, refCode, showInstall, showCompan
           onClick={() => { setMode(mode === "cadastro" ? "entrada" : "cadastro"); setErrors({}); setForgot(false); }}>
           {mode === "cadastro" ? "Entrar" : "Criar conta de cliente"}
         </button>
+        {showCompanyLink && <CompanyWhatsappLink variant="text" />}
       </div>
     </div>
   );

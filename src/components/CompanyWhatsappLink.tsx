@@ -11,15 +11,15 @@ export function CompanyWhatsappLink({ variant = "text" }: { variant?: "text" | "
 
   if (variant === "text") {
     return (
-      <p className="mt-6 text-center">
+      <p className="mt-2 text-center">
         <a
           href={href}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex min-h-12 items-center gap-2 text-sm font-bold text-primary"
+          className="inline-flex min-h-12 items-center justify-center gap-2 text-sm text-muted-foreground underline decoration-primary/30 underline-offset-4 transition-colors hover:text-primary"
         >
-          <MessageCircle aria-hidden className="h-4 w-4" />
-          Tem empresa e deseja adicionar ela ao clube? Clique aqui
+          <MessageCircle aria-hidden className="h-4 w-4 shrink-0" />
+          Tem uma empresa e quer adicionar ao clube? Fale no WhatsApp
         </a>
       </p>
     );
