@@ -5,7 +5,8 @@ describe("link de captação de empresas no WhatsApp", () => {
   it("monta wa.me com o número configurado em formato internacional", () => {
     const link = volteiWhatsappLink();
     expect(link).not.toBeNull();
-    expect(link!.startsWith(`https://wa.me/55${VOLTEI_WHATSAPP}?text=`)).toBe(true);
+    expect(VOLTEI_WHATSAPP).toBe("73991955946");
+    expect(link!.startsWith("https://wa.me/5573991955946?text=")).toBe(true);
   });
 
   it("traz a mensagem pré-preenchida codificada em URL", () => {

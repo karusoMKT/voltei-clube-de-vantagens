@@ -1,5 +1,5 @@
 /** WhatsApp comercial do Voltei — mude aqui para atualizar todos os links do app. */
-export const VOLTEI_WHATSAPP = "73998642732";
+export const VOLTEI_WHATSAPP = "73991955946";
 
 /** Mensagem pré-preenchida para quem quer cadastrar a própria empresa no clube. */
 export const COMPANY_INTENT_MESSAGE = "Olá! Vi o Voltei e tenho interesse em cadastrar uma empresa no clube.";
