@@ -33,7 +33,12 @@ export function PhotoReviews({ companyId }: { companyId: string }) {
       if (!result.ok) throw new Error(result.message);
       return result.message;
     },
-    onSuccess: (msg) => { setMessage(msg); qc.invalidateQueries({ queryKey: ["empresa", "fotos"] }); },
+    onSuccess: (msg, args) => {
+      setMessage(msg);
+      setExpanded(null);
+      qc.setQueryData<typeof data>(["empresa", "fotos", companyId], (rows) => rows?.filter((s) => s.id !== args.submissionId));
+      void qc.invalidateQueries({ queryKey: ["empresa", "fotos", companyId] });
+    },
     onError: (e) => setMessage(e.message),
   });
   return <section className="space-y-3">

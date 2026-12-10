@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { CaixaPanel } from "@/components/CaixaPanel";
+import { PhotoReviews } from "@/components/PhotoReviews";
 
 export const Route = createFileRoute("/caixa/")({
   head: () => ({
@@ -16,6 +17,9 @@ export const Route = createFileRoute("/caixa/")({
 });
 
 function Page() {
-  const { companyId } = Route.useRouteContext();
-  return <CaixaPanel companyId={companyId} />;
+  const { companyId, company } = Route.useRouteContext();
+  return <>
+    <CaixaPanel companyId={companyId} />
+    {company?.plan === "premium" && <div className="px-5 pt-6"><PhotoReviews companyId={companyId} /></div>}
+  </>;
 }

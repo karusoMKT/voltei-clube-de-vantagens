@@ -53,3 +53,4 @@ use the editor.
 
 - Session info is cached in memory in src/lib/session.ts and kept on transient network errors; cleared only on sign-out or a definitive auth rejection, so reopening offline does not log users out.
 - QueryClient defaults to 60s staleTime and 10min gcTime; realtime channels invalidate on real changes, so revisited tabs render from cache.
+- Owner and cashier photo queues share PhotoReviews and reviewPhoto; remove decided rows from the company-scoped cache before refetching so both surfaces stay consistent without duplicating payout logic.

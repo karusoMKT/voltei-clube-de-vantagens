@@ -1,4 +1,7 @@
 # Revisão de segurança
+## Fotos no Caixa
+- [x] Reutilizar a fila do dono no Caixa da própria empresa Premium, preservando aprovação atômica e permissões.
+- [x] Testar aprovação, recusa, atualização da fila e cache isolado por empresa: 112 testes aprovados; regras reais de aprovação e storage conferidas. Verificação visual com sessão do Caixa indisponível neste ambiente.
 ## Dois planos
 - [x] Oferecer apenas Básico a R$ 97 e Premium a R$ 147; migrar Profissional sem perda de recursos.
 - [x] Atualizar validações, seletores e avisos de upgrade, preservando acesso do Básico.
