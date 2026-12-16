@@ -2,7 +2,8 @@ import { useEffect } from "react";
 import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { Home, Gift, QrCode, User, Store } from "lucide-react";
-import { CustomerWallet, WalletSelector } from "@/components/CustomerWallet";
+import { CustomerWallet, WalletSelector, useCustomerWallet } from "@/components/CustomerWallet";
+import { NotificationBell } from "@/components/NotificationBell";
 import { AppShell } from "@/components/AppShell";
 import { supabase } from "@/integrations/supabase/client";
 import { signOutAndLeave } from "@/lib/logout";
@@ -44,6 +45,7 @@ function Layout() {
     <CustomerWallet><AppShell
       area="Cliente"
       beforeContent={<WalletSelector />}
+      headerExtra={<ClienteBell userId={userId} />}
       onSignOut={() => signOutAndLeave({ queryClient: qc, navigate })}
       tabs={[
         { to: "/cliente", label: "Início", icon: Home, exact: true },
@@ -54,4 +56,11 @@ function Layout() {
       ]}
     /></CustomerWallet>
   );
+}
+
+/** Sino do cliente: ao tocar num aviso de loja, a carteira muda para essa loja. */
+function ClienteBell({ userId }: { userId: string }) {
+  const { data, select } = useCustomerWallet();
+  return <NotificationBell userId={userId} audience="cliente"
+    onOpenCompany={(id) => { if (data?.memberships.some((m) => m.companyId === id)) select(id); }} />;
 }

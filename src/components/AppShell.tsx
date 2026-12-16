@@ -17,13 +17,14 @@ export function PageTitle({ title }: { title: string }) {
 }
 
 /** Cabeçalho igual em todas as áreas: marca, etiqueta da área e o botão Sair. */
-export function AreaHeader({ area, onSignOut }: { area: string; onSignOut?: (() => void) | undefined }) {
+export function AreaHeader({ area, onSignOut, extra }: { area: string; onSignOut?: (() => void) | undefined; extra?: ReactNode }) {
   return (
     <header className="flex items-center justify-between gap-2 px-5 pt-5">
       <Link to="/" aria-label="Voltei"><img src="/voltei-logo.png" alt="Voltei" className="h-8 w-auto" /></Link>
       <div className="flex items-center gap-2">
         <span className="rounded-full bg-secondary px-3 py-1 text-sm font-bold text-secondary-foreground">{area}</span>
         {(area === "Empresa" || area === "Caixa" || area === "Admin") && <ChangePinDialog />}
+        {extra}
         {onSignOut && (
           <Button variant="outline"
             type="button"
@@ -44,17 +45,19 @@ export function AppShell({
   tabs,
   onSignOut,
   beforeContent,
+  headerExtra,
   company,
 }: {
   area: string;
   tabs: Tab[];
   beforeContent?: ReactNode;
+  headerExtra?: ReactNode;
   company?: { name: string; logo_url: string | null; city: string | null } | undefined;
   onSignOut?: (() => void) | undefined;
 }) {
   return (
     <div className="mx-auto flex min-h-screen max-w-md flex-col bg-background">
-      <AreaHeader area={area} onSignOut={onSignOut} />
+      <AreaHeader area={area} onSignOut={onSignOut} extra={headerExtra} />
       <main className="flex-1 pb-28">{company && <div className="flex items-center gap-3 px-5 pt-5"><CompanyLogo name={company.name} url={company.logo_url} /><div className="min-w-0"><p className="break-words font-extrabold">{company.name}</p><p className="text-sm text-muted-foreground">{company.city}</p></div></div>}{beforeContent}<Outlet /></main>
       <nav className="fixed inset-x-0 bottom-0 z-10 mx-auto max-w-md border-t border-border bg-card px-2 pb-[env(safe-area-inset-bottom)]">
         <ul className="grid" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}>

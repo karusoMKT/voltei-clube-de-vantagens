@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { dispatchPendingPush } from "./push.server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { promotionSchema } from "./promotions";
 
@@ -29,6 +30,7 @@ export const createPromotion = createServerFn({ method: "POST" })
       _max_uses: p.maxUses as number, // null = sem limite
       _per_customer_limit: p.perCustomerLimit, _publish: p.publish,
     });
+    if (!error && p.publish) await dispatchPendingPush();
     return error ? { ok: false, message: error.message } : { ok: true, message: p.publish ? "Promoção publicada!" : "Rascunho salvo." };
   });
 
@@ -36,6 +38,7 @@ export const publishPromotion = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth]).inputValidator((input: unknown) => idSchema.parse(input))
   .handler(async ({ data, context }) => {
     const { error } = await context.supabase.rpc("publicar_promocao", { _id: data.id });
+    if (!error) await dispatchPendingPush();
     return error ? { ok: false, message: error.message } : { ok: true, message: "Promoção publicada!" };
   });
 

@@ -70,6 +70,9 @@ export const updateCompany = createServerFn({ method: "POST" })
     const { error } = await context.supabase.rpc("admin_editar_empresa", { _id: data.id, _name: data.name, _slug: data.slug, _plan: data.plan, _monthly_fee: data.monthlyFee, _city: data.city, _logo_url: data.logoUrl ?? "", _active: data.active, _address: data.address });
     if (!error) { const r = await context.supabase.rpc("admin_definir_estado", { _id: data.id, _state: data.state }); if (r.error) throw new Error(r.error.message); }
     if (error) throw new Error(error.message);
+    // Loja nova ativa na cidade: entrega o aviso também no celular dos clientes.
+    const { dispatchPendingPush } = await import("./push.server");
+    await dispatchPendingPush();
     return { ok: true };
   });
 

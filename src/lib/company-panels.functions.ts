@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { clubMetricsSchema, rateSchema, rewardSchema, summaryPeriodSchema, summarySchema } from "./company-panels";
 import { awardSchema, premiumSummarySchema } from "./premium-summary";
+import { dispatchPendingPush } from "./push.server";
 
 const companySchema = z.object({ companyId: z.string().uuid() });
 export const getCompanyRewards = createServerFn({ method: "GET" })
@@ -29,6 +30,7 @@ export const createCompanyReward = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => rewardSchema.merge(companySchema).parse(input))
   .handler(async ({ data, context }) => {
     const { data: id, error } = await context.supabase.rpc("criar_premio", { _company_id: data.companyId, _name: data.name, _cost_reais: data.costReais, _cost_points: data.costPoints });
+    if (!error) await dispatchPendingPush();
     return error ? { ok: false, message: error.message, id: null } : { ok: true, message: "Prêmio criado!", id: id as string };
   });
 export const updateCompanyReward = createServerFn({ method: "POST" })
@@ -43,6 +45,7 @@ export const toggleCompanyReward = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => z.object({ rewardId: z.string().uuid(), active: z.boolean() }).parse(input))
   .handler(async ({ data, context }) => {
     const { error } = await context.supabase.rpc("ativar_premio", { _reward_id: data.rewardId, _active: data.active });
+    if (!error && data.active) await dispatchPendingPush();
     return error ? { ok: false, message: error.message } : { ok: true, message: data.active ? "Prêmio ativado!" : "Prêmio desativado." };
   });
 export const getCompanySummary = createServerFn({ method: "GET" })

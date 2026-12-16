@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Store, CheckCircle2, Gift, BarChart3, Users, Settings, Tag } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
+import { NotificationBell } from "@/components/NotificationBell";
 import { supabase } from "@/integrations/supabase/client";
 import { signOutAndLeave } from "@/lib/logout";
 import { getSessionInfo, homeFor } from "@/lib/session";
@@ -22,7 +23,7 @@ export const Route = createFileRoute("/empresa")({
 });
 
 function Layout() {
-  const { companyId, company } = Route.useRouteContext();
+  const { companyId, company, userId } = Route.useRouteContext();
   const qc = useQueryClient();
   const navigate = useNavigate();
 
@@ -41,6 +42,7 @@ function Layout() {
     <AppShell
       company={company}
       area="Empresa"
+      headerExtra={<NotificationBell userId={userId} audience="empresa" />}
       onSignOut={() => signOutAndLeave({ queryClient: qc, navigate })}
       tabs={[
         { to: "/empresa", label: "Caixa", icon: Store, exact: true },
