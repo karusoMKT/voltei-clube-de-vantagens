@@ -41,8 +41,9 @@ export function NotificationSettings({ userId, audience }: { userId: string; aud
 
   const save = useMutation({
     mutationFn: async ({ key, value }: { key: NotificationCategory; value: boolean }) => {
+      const change: Partial<NotificationPrefs> = { [key]: value };
       const { error } = await supabase.from("notification_preferences")
-        .upsert({ user_id: userId, [key]: value, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
+        .upsert({ user_id: userId, updated_at: new Date().toISOString(), ...change }, { onConflict: "user_id" });
       if (error) throw error;
     },
     onMutate: ({ key, value }) => {
