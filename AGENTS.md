@@ -54,3 +54,5 @@ use the editor.
 - Session info is cached in memory in src/lib/session.ts and kept on transient network errors; cleared only on sign-out or a definitive auth rejection, so reopening offline does not log users out.
 - QueryClient defaults to 60s staleTime and 10min gcTime; realtime channels invalidate on real changes, so revisited tabs render from cache.
 - Owner and cashier photo queues share PhotoReviews and reviewPhoto; remove decided rows from the company-scoped cache before refetching so both surfaces stay consistent without duplicating payout logic.
+- Notifications are created only by database triggers and the weekly SQL cron (gerar_resumos_semanais); each row has a per-user dedupe_key and categories are gated by notification_preferences at creation, so no client or server code inserts notices.
+- Web push: VAPID keys derive from the PUSH_VAPID_SEED secret (src/lib/vapid.ts); dispatchPendingPush claims rows atomically via the service-role-only claim_push_queue and runs after reward/promotion/company actions and on app open, because scheduled HTTP callbacks are unavailable on this backend. public/push-sw.js handles push only and must never cache.

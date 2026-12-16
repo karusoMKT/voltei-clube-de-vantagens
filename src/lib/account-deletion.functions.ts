@@ -21,6 +21,11 @@ export const deleteMyProfile = createServerFn({ method: "POST" })
     const { data: files } = await supabaseAdmin.storage.from("prints").list(userId, { limit: 1000 });
     if (files?.length) await supabaseAdmin.storage.from("prints").remove(files.map((f) => `${userId}/${f.name}`));
 
+    // Perfil removido não recebe mais avisos, nem no app nem no celular.
+    await supabaseAdmin.from("push_subscriptions").delete().eq("user_id", userId);
+    await supabaseAdmin.from("notifications").delete().eq("user_id", userId);
+    await supabaseAdmin.from("notification_preferences").upsert({ user_id: userId, new_rewards: false, new_promotions: false, new_stores: false, member_milestones: false, weekly_ranking: false, weekly_rewards: false }, { onConflict: "user_id" });
+
     const { error: aErr } = await supabaseAdmin.auth.admin.updateUserById(userId, {
       email: deletedEmail(userId),
       password: crypto.randomUUID() + crypto.randomUUID(),

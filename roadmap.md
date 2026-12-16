@@ -1,4 +1,10 @@
 # Revisão de segurança
+## Notificações
+- [x] Central com sino e contador em Cliente e Empresa, marcar todas como lidas e abrir a tela relacionada.
+- [x] Avisos automáticos: novo prêmio, nova promoção, nova loja na cidade, marcos de clientes; resumos semanais agendados para segunda de manhã.
+- [x] Preferências por categoria em Perfil e Configurações; notificações no celular por aparelho.
+- [x] Testar: regras, sino, leitura e preferências conferidos no app com cliente de teste; gatilhos simulados no banco e desfeitos.
+- [ ] Confirmar a chegada da notificação num celular de verdade: depende de ativar no app publicado e instalado.
 ## Fotos no Caixa
 - [x] Reutilizar a fila do dono no Caixa da própria empresa Premium, preservando aprovação atômica e permissões.
 - [x] Testar aprovação, recusa, atualização da fila e cache isolado por empresa: 112 testes aprovados; regras reais de aprovação e storage conferidas. Verificação visual com sessão do Caixa indisponível neste ambiente.
