@@ -4,6 +4,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ExternalLink, Instagram } from "lucide-react";
 import { CompanyWhatsappLink } from "@/components/CompanyWhatsappLink";
 import { PhotoActionCard } from "@/components/PhotoActionCard";
+import { PushOptInBanner } from "@/components/PushOptInBanner";
 import { TodayPromos } from "@/components/TodayPromos";
 import { InviteCard } from "@/components/InviteCard";
 import { SatisfactionCard } from "@/components/SatisfactionCard";
@@ -61,6 +62,8 @@ function Inicio() {
       )}
 
       <TodayPromos />
+
+      <PushOptInBanner hasMembership={data.memberships.length > 0} />
 
       <InviteCard customerId={data.profile.id} />
 
