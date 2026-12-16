@@ -142,6 +142,136 @@ export type Database = {
           },
         ]
       }
+      notification_milestones: {
+        Row: {
+          company_id: string
+          milestone: number
+          reached_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          milestone: number
+          reached_at?: string
+        }
+        Update: {
+          company_id?: string
+          milestone?: number
+          reached_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notification_milestones_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notification_preferences: {
+        Row: {
+          member_milestones: boolean
+          new_promotions: boolean
+          new_rewards: boolean
+          new_stores: boolean
+          updated_at: string
+          user_id: string
+          weekly_ranking: boolean
+          weekly_rewards: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          member_milestones?: boolean
+          new_promotions?: boolean
+          new_rewards?: boolean
+          new_stores?: boolean
+          updated_at?: string
+          user_id: string
+          weekly_ranking?: boolean
+          weekly_rewards?: boolean
+        }
+        Update: {
+          member_milestones?: boolean
+          new_promotions?: boolean
+          new_rewards?: boolean
+          new_stores?: boolean
+          updated_at?: string
+          user_id?: string
+          weekly_ranking?: boolean
+          weekly_rewards?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notification_preferences_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notifications: {
+        Row: {
+          action_url: string | null
+          body: string
+          company_id: string | null
+          created_at: string
+          dedupe_key: string
+          id: string
+          metadata: NonNullable<Json>
+          push_sent_at: string | null
+          read_at: string | null
+          title: string
+          type: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          action_url?: string | null
+          body: string
+          company_id?: string | null
+          created_at?: string
+          dedupe_key: string
+          id?: string
+          metadata?: NonNullable<Json>
+          push_sent_at?: string | null
+          read_at?: string | null
+          title: string
+          type: string
+          user_id: string
+        }
+        Update: {
+          action_url?: string | null
+          body?: string
+          company_id?: string | null
+          created_at?: string
+          dedupe_key?: string
+          id?: string
+          metadata?: NonNullable<Json>
+          push_sent_at?: string | null
+          read_at?: string | null
+          title?: string
+          type?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       photo_submissions: {
         Row: {
           company_id: string
@@ -359,6 +489,42 @@ export type Database = {
             columns: ["company_id"]
             isOneToOne: false
             referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      push_subscriptions: {
+        Row: {
+          auth: string
+          created_at: string
+          endpoint: string
+          id: string
+          p256dh: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          auth: string
+          created_at?: string
+          endpoint: string
+          id?: string
+          p256dh: string
+          user_id: string
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          endpoint?: string
+          id?: string
+          p256dh?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "push_subscriptions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -741,6 +907,8 @@ export type Database = {
         }
         Returns: number
       }
+      _norm_city: { Args: { _v: string }; Returns: string }
+      _notif_on: { Args: { _cat: string; _user: string }; Returns: boolean }
       _pagar_indicacao: {
         Args: { _company: string; _customer: string }
         Returns: undefined
@@ -791,6 +959,16 @@ export type Database = {
       can_manage_reward_image: { Args: { _folder: string }; Returns: boolean }
       can_read_company_logo: { Args: { _folder: string }; Returns: boolean }
       can_read_reward_image: { Args: { _folder: string }; Returns: boolean }
+      claim_push_queue: {
+        Args: { _limit?: number }
+        Returns: {
+          action_url: string
+          body: string
+          id: string
+          title: string
+          user_id: string
+        }[]
+      }
       company_plan_allows: {
         Args: { _company: string; _feature: string }
         Returns: boolean
@@ -822,6 +1000,10 @@ export type Database = {
       enviar_foto: {
         Args: { _company_id: string; _image_path: string }
         Returns: string
+      }
+      gerar_resumos_semanais: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
       }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_customer: { Args: Record<PropertyKey, never>; Returns: boolean }
@@ -857,6 +1039,7 @@ export type Database = {
           state: string
         }[]
       }
+      marcar_notificacoes_lidas: { Args: { _id?: string }; Returns: number }
       metricas_clube: {
         Args: { _company_id: string; _period: string }
         Returns: Json
@@ -894,6 +1077,10 @@ export type Database = {
       recusar_foto: { Args: { _submission_id: string }; Returns: undefined }
       registrar_reativacao: {
         Args: { _company_id: string; _customer_id: string }
+        Returns: undefined
+      }
+      remover_push_subscription: {
+        Args: { _endpoint: string }
         Returns: undefined
       }
       resgatar_premio: { Args: { _reward_id: string }; Returns: string }
@@ -944,6 +1131,10 @@ export type Database = {
           _title: string
         }
         Returns: string
+      }
+      salvar_push_subscription: {
+        Args: { _auth: string; _endpoint: string; _p256dh: string }
+        Returns: undefined
       }
       salvar_regra_pontos: {
         Args: { _company_id: string; _points_per_real: number }
