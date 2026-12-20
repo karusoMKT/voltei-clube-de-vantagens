@@ -24,12 +24,15 @@ export type Database = {
           google_review_url: string | null
           id: string
           instagram: string | null
+          latitude: number | null
           logo_url: string | null
+          longitude: number | null
           monthly_fee: number
           name: string
           plan: string
           points_per_real: number
           points_photo: number
+          proximity_radius_meters: number
           referral_points: number
           slug: string
           state: string | null
@@ -44,12 +47,15 @@ export type Database = {
           google_review_url?: string | null
           id?: string
           instagram?: string | null
+          latitude?: number | null
           logo_url?: string | null
+          longitude?: number | null
           monthly_fee?: number
           name: string
           plan?: string
           points_per_real?: number
           points_photo?: number
+          proximity_radius_meters?: number
           referral_points?: number
           slug: string
           state?: string | null
@@ -63,12 +69,15 @@ export type Database = {
           google_review_url?: string | null
           id?: string
           instagram?: string | null
+          latitude?: number | null
           logo_url?: string | null
+          longitude?: number | null
           monthly_fee?: number
           name?: string
           plan?: string
           points_per_real?: number
           points_photo?: number
+          proximity_radius_meters?: number
           referral_points?: number
           slug?: string
           state?: string | null
@@ -172,6 +181,7 @@ export type Database = {
       notification_preferences: {
         Row: {
           member_milestones: boolean
+          nearby_stores: boolean
           new_promotions: boolean
           new_rewards: boolean
           new_stores: boolean
@@ -183,6 +193,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           member_milestones?: boolean
+          nearby_stores?: boolean
           new_promotions?: boolean
           new_rewards?: boolean
           new_stores?: boolean
@@ -193,6 +204,7 @@ export type Database = {
         }
         Update: {
           member_milestones?: boolean
+          nearby_stores?: boolean
           new_promotions?: boolean
           new_rewards?: boolean
           new_stores?: boolean
@@ -947,6 +959,7 @@ export type Database = {
         Args: { _active: boolean; _reward_id: string }
         Returns: undefined
       }
+      avisar_loja_proxima: { Args: { _company_id: string }; Returns: Json }
       buscar_cliente_por_telefone: {
         Args: { _company_id: string; _telefone: string }
         Returns: {
@@ -1039,6 +1052,17 @@ export type Database = {
           state: string
         }[]
       }
+      lojas_proximidade: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          id: string
+          is_member: boolean
+          latitude: number
+          longitude: number
+          name: string
+          radius_meters: number
+        }[]
+      }
       marcar_notificacoes_lidas: { Args: { _id?: string }; Returns: number }
       metricas_clube: {
         Args: { _company_id: string; _period: string }
@@ -1099,6 +1123,15 @@ export type Database = {
       }
       salvar_configuracao_pesquisa: {
         Args: { _company_id: string; _points: number; _url: string }
+        Returns: undefined
+      }
+      salvar_localizacao_loja: {
+        Args: {
+          _company_id: string
+          _latitude: number
+          _longitude: number
+          _radius: number
+        }
         Returns: undefined
       }
       salvar_pontos_acoes: {
