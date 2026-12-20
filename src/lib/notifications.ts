@@ -23,6 +23,15 @@ export const CATEGORIES: Record<Audience, { key: NotificationCategory; label: st
   ],
 };
 
+/** O aviso de proximidade fica fora das categorias: usa a localização e só liga a pedido do cliente. */
+export type PrefKey = NotificationCategory | "nearby_stores";
+export type StoredPrefs = Partial<Record<PrefKey, boolean>>;
+
+/** Sem preferência salva, o aviso de proximidade fica desligado. */
+export function wantsNearby(prefs: StoredPrefs | null | undefined) {
+  return prefs?.nearby_stores ?? false;
+}
+
 /** Sem preferência salva, todo aviso fica ligado. */
 export function wantsNotification(prefs: Partial<NotificationPrefs> | null | undefined, category: NotificationCategory) {
   return prefs?.[category] ?? true;

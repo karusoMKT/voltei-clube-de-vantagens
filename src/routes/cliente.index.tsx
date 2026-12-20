@@ -5,6 +5,7 @@ import { ExternalLink, Instagram } from "lucide-react";
 import { CompanyWhatsappLink } from "@/components/CompanyWhatsappLink";
 import { PhotoActionCard } from "@/components/PhotoActionCard";
 import { PushOptInBanner } from "@/components/PushOptInBanner";
+import { NearbyStoreBanner } from "@/components/NearbyStoreBanner";
 import { TodayPromos } from "@/components/TodayPromos";
 import { InviteCard } from "@/components/InviteCard";
 import { SatisfactionCard } from "@/components/SatisfactionCard";
@@ -60,6 +61,8 @@ function Inicio() {
       ) : (
         <Empty>Você ainda não está no clube de nenhuma loja. Peça o link no balcão.</Empty>
       )}
+
+      <NearbyStoreBanner userId={data.profile.id} />
 
       <TodayPromos />
 

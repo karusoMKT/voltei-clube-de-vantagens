@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Bell, BellOff, Gift, Store, Tag, Trophy, Users, BarChart3 } from "lucide-react";
+import { Bell, BellOff, Gift, MapPin, Store, Tag, Trophy, Users, BarChart3 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -26,7 +26,7 @@ export const notificationsQuery = (userId: string) => queryOptions({
 });
 
 const ICONS: Record<string, LucideIcon> = {
-  new_reward: Gift, new_promotion: Tag, new_store: Store,
+  new_reward: Gift, new_promotion: Tag, new_store: Store, nearby_store: MapPin,
   member_milestone: Users, weekly_ranking: Trophy, weekly_rewards: BarChart3,
 };
 

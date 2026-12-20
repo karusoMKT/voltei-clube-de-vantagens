@@ -1,4 +1,10 @@
 # Revisão de segurança
+## Aviso por proximidade
+- [x] Ponto e raio da loja nas Configurações do dono, com "Usar minha localização atual".
+- [x] Interruptor do cliente (desligado por padrão) e convite no Início e no sino, no máximo 1 por loja a cada 24 horas.
+- [x] Testes de distância, intervalo de 24 horas e textos para quem participa ou não.
+- [ ] Conferir com celular de verdade perto de uma loja: depende de o dono marcar o ponto da loja.
+- [ ] Cartão na Google Wallet com as coordenadas das lojas: o projeto ainda não tem integração com a Google Wallet.
 ## Notificações
 - [x] Central com sino e contador em Cliente e Empresa, marcar todas como lidas e abrir a tela relacionada.
 - [x] Avisos automáticos: novo prêmio, nova promoção, nova loja na cidade, marcos de clientes; resumos semanais agendados para segunda de manhã.
