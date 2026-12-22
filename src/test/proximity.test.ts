@@ -66,27 +66,46 @@ describe("intervalo de 24 horas por loja", () => {
 });
 
 describe("texto do aviso", () => {
-  it("quem ainda não participa é convidado a conhecer a loja", () => {
-    expect(proximityMessage({ name: "Oggi Sorvetes", member: false }))
-      .toBe("Ei! Você está pertinho da Oggi Sorvetes. Passa lá e conhece as vantagens do clube.");
-    expect(proximityMessage({ name: "Oggi Sorvetes", member: false }, true))
-      .toBe("Olha quem está logo ali: Oggi Sorvetes! Passa lá e conhece as vantagens do clube.");
+  const member = { name: "Oggi Sorvetes", member: true, missingPoints: 40 };
+  const visitor = { name: "Oggi Sorvetes", member: false };
+  const at = (index: number, total = 5) => () => (index + 0.1) / total;
+
+  it("sorteia as cinco frases de quem participa e substitui loja e pontos", () => {
+    const expected = [
+      "Ei, tá passando pertinho da Oggi Sorvetes! Vai passar direto mesmo ou vai garantir seus pontos? 😉",
+      "Olha quem tá logo ali: Oggi Sorvetes! Faltam só 40 pts pro seu próximo prêmio. Passa lá!",
+      "Deu a hora de uma paradinha na Oggi Sorvetes! Você tá bem perto — aproveita pra pontuar hoje.",
+      "Seu prêmio na Oggi Sorvetes tá quase no bolso (faltam 40 pts). E você já tá do lado!",
+      "Passando perto da Oggi Sorvetes? Dá um pulo lá, mostra seu QR e soma mais pontos no seu clube!",
+    ];
+    expect(expected.map((_, index) => proximityMessage(member, at(index)))).toEqual(expected);
+    for (const message of expected) {
+      expect(message).not.toContain("{loja}");
+      expect(message).not.toContain("{pontos}");
+    }
   });
-  it("quem já participa vê quantos pontos faltam para o próximo prêmio", () => {
-    expect(proximityMessage({ name: "Oggi Sorvetes", member: true, missingPoints: 40, rewardName: "Casquinha" }))
-      .toBe("Ei! Você está pertinho da Oggi Sorvetes. Faltam 40 pontos para Casquinha. Que tal passar lá hoje?");
-    expect(proximityMessage({ name: "Oggi Sorvetes", member: true, missingPoints: 1, rewardName: "Casquinha" }, true))
-      .toBe("Olha quem está logo ali: Oggi Sorvetes! Falta 1 ponto para Casquinha. Que tal passar lá hoje?");
+
+  it("sorteia as cinco frases de quem ainda não participa e substitui a loja", () => {
+    const expected = [
+      "Olha só quem tá aqui pertinho: Oggi Sorvetes! Passa lá pra conhecer e já começar a juntar pontos.",
+      "Você tá do lado de uma loja parceira do Voltei! Que tal conhecer a Oggi Sorvetes hoje?",
+      "Passando pela região? A Oggi Sorvetes faz parte do clube — entra lá pra conhecer e já pontuar!",
+      "Se bater a curiosidade, a Oggi Sorvetes tá logo ali do lado e tem vantagens pro pessoal do Voltei.",
+      "Dica rápida de quem tá perto: a Oggi Sorvetes tá te esperando! Passa lá e entra pro clube deles.",
+    ];
+    expect(expected.map((_, index) => proximityMessage(visitor, at(index)))).toEqual(expected);
+    expect(expected.every((message) => !message.includes("{loja}") && !message.includes("{pontos}"))).toBe(true);
   });
-  it("quem participa e já alcançou os prêmios é lembrado de resgatar; sem prêmios, de pontuar", () => {
-    expect(proximityMessage({ name: "Oggi", member: true, missingPoints: null, canRedeem: true })).toContain("Você já pode resgatar um prêmio");
-    expect(proximityMessage({ name: "Oggi", member: true, missingPoints: null, canRedeem: false })).toContain("para garantir seus pontos");
-  });
-  it("os textos de quem participa e de quem não participa são diferentes", () => {
-    const member = proximityMessage({ name: "Oggi", member: true, missingPoints: 10, rewardName: "Sundae" });
-    const visitor = proximityMessage({ name: "Oggi", member: false, missingPoints: 10, rewardName: "Sundae" });
-    expect(member).not.toBe(visitor);
-    expect(visitor).not.toContain("Faltam");
+
+  it("sem pontos faltantes, sorteia só as três frases que não mencionam pontos", () => {
+    const withoutReward = { name: "Oggi", member: true, missingPoints: null };
+    const expected = [
+      "Ei, tá passando pertinho da Oggi! Vai passar direto mesmo ou vai garantir seus pontos? 😉",
+      "Deu a hora de uma paradinha na Oggi! Você tá bem perto — aproveita pra pontuar hoje.",
+      "Passando perto da Oggi? Dá um pulo lá, mostra seu QR e soma mais pontos no seu clube!",
+    ];
+    expect(expected.map((_, index) => proximityMessage(withoutReward, at(index, 3)))).toEqual(expected);
+    expect(proximityMessage({ ...withoutReward, missingPoints: 0 }, () => 0.99)).not.toContain("{pontos}");
   });
 });
 

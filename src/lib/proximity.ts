@@ -73,16 +73,36 @@ export type ProximityContext = {
 
 export const PROXIMITY_TITLE = "Você está pertinho!";
 
-/** Texto do aviso: quem já participa vê o que falta para o prêmio; quem não participa é convidado a conhecer. */
-export function proximityMessage(ctx: ProximityContext, alternate = false) {
-  const opening = alternate ? `Olha quem está logo ali: ${ctx.name}! ` : `Ei! Você está pertinho da ${ctx.name}. `;
-  if (!ctx.member) return `${opening}Passa lá e conhece as vantagens do clube.`;
-  if (ctx.missingPoints && ctx.missingPoints > 0 && ctx.rewardName) {
-    const missing = ctx.missingPoints === 1 ? "Falta 1 ponto para " : `Faltam ${ctx.missingPoints} pontos para `;
-    return `${opening}${missing}${ctx.rewardName}. Que tal passar lá hoje?`;
-  }
-  if (ctx.canRedeem) return `${opening}Você já pode resgatar um prêmio. Que tal passar lá hoje?`;
-  return `${opening}Que tal passar lá hoje para garantir seus pontos?`;
+const MEMBER_MESSAGES = [
+  "Ei, tá passando pertinho da {loja}! Vai passar direto mesmo ou vai garantir seus pontos? 😉",
+  "Olha quem tá logo ali: {loja}! Faltam só {pontos} pts pro seu próximo prêmio. Passa lá!",
+  "Deu a hora de uma paradinha na {loja}! Você tá bem perto — aproveita pra pontuar hoje.",
+  "Seu prêmio na {loja} tá quase no bolso (faltam {pontos} pts). E você já tá do lado!",
+  "Passando perto da {loja}? Dá um pulo lá, mostra seu QR e soma mais pontos no seu clube!",
+] as const;
+
+const VISITOR_MESSAGES = [
+  "Olha só quem tá aqui pertinho: {loja}! Passa lá pra conhecer e já começar a juntar pontos.",
+  "Você tá do lado de uma loja parceira do Voltei! Que tal conhecer a {loja} hoje?",
+  "Passando pela região? A {loja} faz parte do clube — entra lá pra conhecer e já pontuar!",
+  "Se bater a curiosidade, a {loja} tá logo ali do lado e tem vantagens pro pessoal do Voltei.",
+  "Dica rápida de quem tá perto: a {loja} tá te esperando! Passa lá e entra pro clube deles.",
+] as const;
+
+/**
+ * Sorteia uma única frase por aviso. O banco faz a mesma escolha e devolve o texto
+ * já salvo no sino; assim o banner nunca sorteia uma segunda frase para o mesmo disparo.
+ */
+export function proximityMessage(ctx: ProximityContext, random: () => number = Math.random) {
+  const hasMissingPoints = typeof ctx.missingPoints === "number" && ctx.missingPoints > 0;
+  const templates = ctx.member
+    ? MEMBER_MESSAGES.filter((template) => hasMissingPoints || !template.includes("{pontos}"))
+    : VISITOR_MESSAGES;
+  const index = Math.min(templates.length - 1, Math.max(0, Math.floor(random() * templates.length)));
+  const template = templates[index] ?? templates[0] ?? "";
+  return template
+    .replaceAll("{loja}", ctx.name)
+    .replaceAll("{pontos}", String(ctx.missingPoints ?? 0));
 }
 
 export type ProximityResult =
