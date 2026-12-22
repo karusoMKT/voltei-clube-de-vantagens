@@ -2,7 +2,7 @@
 ## Aviso por proximidade
 - [x] Ponto e raio da loja nas Configurações do dono, com "Usar minha localização atual".
 - [x] Interruptor do cliente (desligado por padrão) e convite no Início e no sino, no máximo 1 por loja a cada 24 horas.
-- [x] Testes de distância, intervalo de 24 horas e textos para quem participa ou não.
+- [x] Testes de distância, intervalo de 24 horas, sorteio das frases e substituição de loja e pontos; banner e sino reutilizam o mesmo texto.
 - [ ] Conferir com celular de verdade perto de uma loja: depende de o dono marcar o ponto da loja.
 - [ ] Cartão na Google Wallet com as coordenadas das lojas: o projeto ainda não tem integração com a Google Wallet.
 ## Notificações
