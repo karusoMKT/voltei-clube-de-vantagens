@@ -1,4 +1,11 @@
 # Revisão de segurança
+## Correção dos 41 avisos antigos
+- [x] Inventariar os 41 avisos: 39 funções privilegiadas expostas, tabela interna sem política e proteção contra senhas vazadas.
+- [x] Mover as 39 funções para private com pontes públicas sem privilégios, preservando corpos, assinaturas, permissões e isolamento; explicitar bloqueio dos marcos.
+- [x] Revalidar o Advisor: restou somente proteção de senhas vazadas; conferir RLS e ausência de escrita direta em pontos e papéis.
+- [x] Validar 199 testes, incluindo acesso real sem login negado e schema private não exposto; compilação sem erros.
+- [ ] Reexecutar os 79 testes autenticados: faltam tokens de teste de cliente/dono/caixa; nenhuma sessão utilizável neste ambiente.
+- [ ] Ativar proteção contra senhas vazadas no Supabase externo: depende do responsável pelo projeto, com validação da compatibilidade com PIN de 6 dígitos.
 ## Aviso por proximidade
 - [x] Ponto e raio da loja nas Configurações do dono, com "Usar minha localização atual".
 - [x] Interruptor do cliente (desligado por padrão) e convite no Início e no sino, no máximo 1 por loja a cada 24 horas.
