@@ -28,8 +28,9 @@ export const Route = createFileRoute("/empresa/equipe")({
 });
 
 function Equipe() {
+  const { companyId } = Route.useRouteContext();
   const fetchStaff = useServerFn(listStaff);
-  const { data, isPending, error } = useQuery({ queryKey: ["empresa", "equipe"], queryFn: () => fetchStaff() });
+  const { data, isPending, error } = useQuery({ queryKey: ["empresa", "equipe", companyId], queryFn: () => fetchStaff({ data: { companyId } }) });
   const [open, setOpen] = useState(false);
   return (
     <div className="space-y-5 px-5 pt-6">
@@ -45,18 +46,18 @@ function Equipe() {
               <p className="break-words text-lg font-extrabold text-foreground">{s.name}</p>
               <p className="text-sm text-muted-foreground">{maskPhone(s.phone)}</p>
             </li>))}</ul>}
-      <NovoAtendente open={open} onOpenChange={setOpen} />
+      <NovoAtendente companyId={companyId} open={open} onOpenChange={setOpen} />
     </div>
   );
 }
 
-function NovoAtendente({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
+function NovoAtendente({ companyId, open, onOpenChange }: { companyId: string; open: boolean; onOpenChange: (o: boolean) => void }) {
   const qc = useQueryClient();
   const save = useServerFn(createStaff);
   const [form, setForm] = useState({ fullName: "", phone: "", pin: "" });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const m = useMutation({
-    mutationFn: (input: unknown) => save({ data: input }),
+    mutationFn: (input: unknown) => save({ data: { ...staffSchema.parse(input), companyId } }),
     onSuccess: (r) => {
       if (!r.ok) { toast.error(r.message); return; }
       toast.success(r.message);

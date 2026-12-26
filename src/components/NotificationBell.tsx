@@ -14,12 +14,14 @@ import {
   type AppNotification, type Audience,
 } from "@/lib/notifications";
 
-export const notificationsQuery = (userId: string) => queryOptions({
-  queryKey: ["notifications", userId],
+export const notificationsQuery = (userId: string, companyId?: string) => queryOptions({
+  queryKey: ["notifications", userId, ...(companyId ? [companyId] : [])],
   queryFn: async (): Promise<AppNotification[]> => {
-    const { data, error } = await supabase.from("notifications")
+    let query = supabase.from("notifications")
       .select("id,type,title,body,action_url,metadata,read_at,created_at")
-      .eq("user_id", userId).order("created_at", { ascending: false }).limit(50);
+      .eq("user_id", userId);
+    if (companyId) query = query.eq("company_id", companyId);
+    const { data, error } = await query.order("created_at", { ascending: false }).limit(50);
     if (error) throw new Error("Não conseguimos carregar seus avisos.");
     return data;
   },
@@ -30,16 +32,16 @@ const ICONS: Record<string, LucideIcon> = {
   member_milestone: Users, weekly_ranking: Trophy, weekly_rewards: BarChart3,
 };
 
-export function NotificationBell({ userId, audience, onOpenCompany }: {
-  userId: string; audience: Audience; onOpenCompany?: ((companyId: string) => void) | undefined;
+export function NotificationBell({ userId, audience, onOpenCompany, companyId }: {
+  userId: string; audience: Audience; companyId?: string; onOpenCompany?: ((companyId: string) => void) | undefined;
 }) {
   const [open, setOpen] = useState(false);
   const qc = useQueryClient();
   const navigate = useNavigate();
   const flush = useServerFn(dispatchPush);
-  const { data: list = [] } = useQuery(notificationsQuery(userId));
+  const { data: list = [] } = useQuery(notificationsQuery(userId, companyId));
   const unread = unreadCount(list);
-  const key = notificationsQuery(userId).queryKey;
+  const key = notificationsQuery(userId, companyId).queryKey;
 
   // Avisos novos aparecem sozinhos.
   useEffect(() => {
@@ -57,7 +59,9 @@ export function NotificationBell({ userId, audience, onOpenCompany }: {
   async function read(id: string | null) {
     const previous = qc.getQueryData(key);
     qc.setQueryData(key, (current) => markRead(current ?? [], id));
-    const { error } = await supabase.rpc("marcar_notificacoes_lidas", id ? { _id: id } : {});
+    const targets = id ? [id] : list.filter((n) => !n.read_at).map((n) => n.id);
+    const results = companyId ? await Promise.all(targets.map((target) => supabase.rpc("marcar_notificacoes_lidas", { _id: target }))) : [await supabase.rpc("marcar_notificacoes_lidas", id ? { _id: id } : {})];
+    const error = results.find((r) => r.error)?.error;
     if (error) { qc.setQueryData(key, previous); toast.error("Não conseguimos marcar como lido."); }
   }
 

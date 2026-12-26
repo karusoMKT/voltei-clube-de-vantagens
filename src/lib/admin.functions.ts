@@ -5,6 +5,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { companySchema, ownerSchema } from "./plans";
 import { phoneToEmail } from "./cadastro";
+import { ownerLinkSchema } from "./owner-units";
 
 type Ctx = { supabase: { rpc: (fn: "is_admin") => PromiseLike<{ data: boolean | null }> } };
 async function assertAdmin(context: Ctx) {
@@ -18,9 +19,12 @@ export const listCompanies = createServerFn({ method: "GET" })
     await assertAdmin(context);
     const { data, error } = await context.supabase.from("companies").select("id,name,slug,plan,active,monthly_fee,logo_url,city,state,address").order("created_at", { ascending: false });
     if (error) throw new Error("Não conseguimos carregar as empresas.");
-    const { data: owners } = await context.supabase.from("user_roles").select("company_id").eq("role", "dono");
-    const withOwner = new Set((owners ?? []).map((o) => o.company_id));
-    return data.map((c) => ({ ...c, monthly_fee: Number(c.monthly_fee), hasOwner: withOwner.has(c.id) }));
+    const { data: owners, error: ownerError } = await context.supabase.from("company_owners").select("user_id,company_id,profiles(full_name)");
+    if (ownerError) throw new Error("Não conseguimos carregar os vínculos dos donos.");
+    const counts = new Map<string, number>();
+    for (const owner of owners ?? []) counts.set(owner.user_id, (counts.get(owner.user_id) ?? 0) + 1);
+    return data.map((c) => ({ ...c, monthly_fee: Number(c.monthly_fee), hasOwner: (owners ?? []).some((o) => o.company_id === c.id),
+      owners: (owners ?? []).filter((o) => o.company_id === c.id).map((o) => ({ userId: o.user_id, name: o.profiles?.full_name ?? "Dono", unitCount: counts.get(o.user_id) ?? 0 })) }));
   });
 
 export const createCompany = createServerFn({ method: "POST" })
@@ -107,4 +111,21 @@ export const uploadCompanyLogo = createServerFn({ method: "POST" }).middleware([
     const { error } = await context.supabase.storage.from("company-logos").upload(path, bytes, { contentType: ext === "jpg" ? "image/jpeg" : `image/${ext}` });
     if (error) throw new Error(`Não conseguimos enviar a logo: ${error.message}`);
     return context.supabase.storage.from("company-logos").getPublicUrl(path).data.publicUrl;
+  });
+
+export const searchOwners = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({ query: z.string().trim().max(100) }).parse(input))
+  .handler(async ({ data, context }) => {
+    const { data: owners, error } = await context.supabase.rpc("admin_buscar_donos", { _query: data.query });
+    if (error) throw new Error("Não conseguimos buscar os donos.");
+    return owners ?? [];
+  });
+export const linkOwner = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => ownerLinkSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    const { error } = await context.supabase.rpc("admin_vincular_dono", { _user_id: data.userId, _company_id: data.companyId });
+    if (error) throw new Error(error.message);
+    return { ok: true, message: "Unidade vinculada ao dono!" };
   });

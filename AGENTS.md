@@ -29,7 +29,8 @@ use the editor.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
 
-- Store authorization roles and company assignments only in protected `public.user_roles`; read them for navigation and enforce access inside database functions and RLS, never in editable profiles.
+- Keep roles in protected `public.user_roles` and owner-unit assignments in protected `public.company_owners`; owner/staff RPCs and RLS validate the selected company, never editable profiles or stored preferences.
+- OwnerBusinessProvider shares a validated active unit across owner panels and checkout; unit changes invalidate company-keyed queries and remount forms to prevent stale cross-unit actions.
 - Plan catalog and new-write validation expose only supported plans; migrate retired company plans to the full tier and keep legacy read aliases, because existing access and stale admin reads must remain compatible.
 - Keep repeatable access-control tests alongside existing tests; opt-in live checks use environment-injected test tokens and never store credentials in source.
 - Photo files go through authenticated server validation before privileged storage upload; database RPCs enforce review limits atomically, and reads use user-scoped private storage access.

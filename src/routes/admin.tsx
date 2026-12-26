@@ -1,3 +1,4 @@
+import { OwnerSearch, LinkExistingOwner, AddOwnerUnit } from "@/components/AdminOwnerUnits";
 import { UFS } from "@/lib/cities";
 import { CompanyLogo } from "@/components/CompanyLogo";
 import { CompanyLogoInput } from "@/components/CompanyLogoInput";
@@ -20,7 +21,7 @@ import { getSessionInfo, homeFor } from "@/lib/session";
 import { maskPhone, accessWhatsappLink } from "@/lib/cadastro";
 import { AccessSuccess, type AccessData } from "@/components/AccessSuccess";
 import { PLANS, type PlanId, normalizePlan, editablePlan, planLabel, mrr, brl, companySchema, ownerSchema, slugTyping } from "@/lib/plans";
-import { listCompanies, createCompany, createOwner, updateCompany, uploadCompanyLogo, deleteCompany } from "@/lib/admin.functions";
+import { listCompanies, createCompany, createOwner, updateCompany, uploadCompanyLogo, deleteCompany, linkOwner } from "@/lib/admin.functions";
 
 export const Route = createFileRoute("/admin")({
   ssr: false,
@@ -42,7 +43,7 @@ export const Route = createFileRoute("/admin")({
   component: Admin,
 });
 
-type Company = { id: string; name: string; slug: string; plan: string; active: boolean; monthly_fee: number; hasOwner: boolean; logo_url: string | null; city: string | null; state: string | null; address: string | null };
+type Company = { id: string; name: string; slug: string; plan: string; active: boolean; monthly_fee: number; hasOwner: boolean; owners: { userId: string; name: string; unitCount: number }[]; logo_url: string | null; city: string | null; state: string | null; address: string | null };
 
 function Admin() {
   const fetchCompanies = useServerFn(listCompanies);
@@ -52,6 +53,9 @@ function Admin() {
   const [editing, setEditing] = useState<Company | null>(null);
   const [newOpen, setNewOpen] = useState(false);
   const [ownerFor, setOwnerFor] = useState<Company | null>(null);
+  const [linking, setLinking] = useState<Company | null>(null);
+  const [addingUnit, setAddingUnit] = useState<{ userId: string; name: string } | null>(null);
+  const [newOwnerId, setNewOwnerId] = useState("");
   const [removing, setRemoving] = useState<Company | null>(null);
   const removeFn = useServerFn(deleteCompany);
   const removal = useMutation({
@@ -90,7 +94,9 @@ function Admin() {
                 <Button variant="outline" size="xl" className="rounded-2xl" onClick={() => setEditing(c)} aria-label={`Editar ${c.name}`}><Pencil />Editar</Button>
                 <Button variant="outline" size="xl" className="rounded-2xl border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive" onClick={() => setRemoving(c)} aria-label={`Excluir ${c.name}`}><Trash2 />Excluir</Button>
               </div>
-              {c.hasOwner ? <p className="mt-3 text-sm text-muted-foreground">Dono já tem acesso.</p>
+              {c.owners.map((o) => <div key={o.userId} className="mt-3 text-sm"><p className="font-bold">{o.name} · {o.unitCount} {o.unitCount === 1 ? "unidade" : "unidades"}</p><Button variant="link" className="h-auto whitespace-normal px-0 text-left" onClick={() => setAddingUnit(o)}>Adicionar outra loja a este perfil</Button></div>)}
+              <Button variant="outline" className="mt-3 w-full rounded-2xl" onClick={() => setLinking(c)}>Vincular dono existente</Button>
+              {c.hasOwner ? null
                 : <Button variant="secondary" size="xl" className="mt-3 w-full rounded-2xl" onClick={() => setOwnerFor(c)}><UserPlus />Criar acesso do dono</Button>}
             </li>
           ))}</ul>}
@@ -101,7 +107,7 @@ function Admin() {
         <AlertDialogContent className="rounded-3xl">
           <AlertDialogHeader>
             <AlertDialogTitle>Excluir {removing?.name}?</AlertDialogTitle>
-            <AlertDialogDescription>Isso apaga a loja, seus prêmios, membros, pontos e resgates, e tira o acesso do dono e dos caixas. Não dá para desfazer.</AlertDialogDescription>
+            <AlertDialogDescription>Isso apaga a loja, seus prêmios, membros, pontos e resgates, e remove o vínculo desta unidade e o acesso dos caixas. As outras unidades do dono continuam disponíveis. Não dá para desfazer.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel className="min-h-12 rounded-2xl" disabled={removal.isPending}>Cancelar</AlertDialogCancel>
@@ -109,7 +115,9 @@ function Admin() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-      <NovaEmpresa open={newOpen} onOpenChange={setNewOpen} />
+      <NovaEmpresa key={newOwnerId} initialOwnerId={newOwnerId} open={newOpen} onOpenChange={(open) => { setNewOpen(open); if (!open) setNewOwnerId(""); }} />
+      {linking && <LinkExistingOwner companyId={linking.id} companyName={linking.name} onClose={() => setLinking(null)} />}
+      {addingUnit && <AddOwnerUnit owner={addingUnit} companies={data ?? []} onClose={() => setAddingUnit(null)} onNew={() => { setNewOwnerId(addingUnit.userId); setAddingUnit(null); setNewOpen(true); }} />}
       <CriarDono company={ownerFor} onClose={() => setOwnerFor(null)} />
     </div>
   );
@@ -119,10 +127,13 @@ function Field({ label, error, children }: { label: string; error?: string | und
   return <div className="space-y-1"><Label className="font-bold">{label}</Label>{children}{error && <p className="text-sm text-destructive">{error}</p>}</div>;
 }
 
-function NovaEmpresa({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
+function NovaEmpresa({ initialOwnerId, open, onOpenChange }: { initialOwnerId: string; open: boolean; onOpenChange: (o: boolean) => void }) {
   const qc = useQueryClient();
   const save = useServerFn(createCompany);
   const saveOwner = useServerFn(createOwner);
+  const link = useServerFn(linkOwner);
+  const [ownerId, setOwnerId] = useState(initialOwnerId);
+  const [ownerMode, setOwnerMode] = useState(initialOwnerId ? "existing" : "new");
   const uploadLogo = useServerFn(uploadCompanyLogo);
   const update = useServerFn(updateCompany);
   const remove = useServerFn(deleteCompany);
@@ -141,7 +152,9 @@ function NovaEmpresa({ open, onOpenChange }: { open: boolean; onOpenChange: (o: 
         if (logoFile) { const payload = new FormData(); payload.set("companyId", c.id); payload.set("file", logoFile); logoUrl = await uploadLogo({ data: payload }); }
         await update({ data: { ...companySchema.parse(input.company), id: c.id, active: true, logoUrl } });
       } catch (e) { warning = `A loja foi criada, mas o endereço ou a logo não foram salvos: ${e instanceof Error ? e.message : "erro desconhecido"}. Use Editar no card da loja para concluir.`; }
-      const o = await saveOwner({ data: { ...input.owner, companyId: c.id } });
+      let o: { ok: boolean; message: string };
+      try { o = ownerMode === "existing" ? await link({ data: { userId: ownerId, companyId: c.id } }) : await saveOwner({ data: { ...input.owner, companyId: c.id } }); }
+      catch (e) { o = { ok: false, message: e instanceof Error ? e.message : "Não conseguimos vincular o dono." }; }
       if (o.ok) return { ok: true, message: "Loja e acesso do dono criados!", warning };
       try { await remove({ data: { id: c.id } }); } catch { return { ok: false, message: `${o.message} A loja ficou criada sem dono; use "Criar acesso do dono" ou exclua-a.` }; }
       return { ok: false, message: `${o.message} Nada foi salvo; corrija e tente de novo.` };
@@ -150,16 +163,18 @@ function NovaEmpresa({ open, onOpenChange }: { open: boolean; onOpenChange: (o: 
       qc.invalidateQueries({ queryKey: ["admin"] });
       if (!r.ok) { toast.error(r.message); return; }
       if ("warning" in r && r.warning) toast.warning(r.warning); else toast.success(r.message);
+      if (ownerMode === "existing") { close(false); return; }
       setAccess({ name: form.fullName, phone: form.phone, company: form.name, pin: form.pin, link: accessWhatsappLink(form.phone, form.fullName, form.name, form.pin, window.location.origin) });
     },
     onError: (e: Error) => toast.error(e.message ? `Não conseguimos criar a empresa: ${e.message}` : "Não conseguimos criar a empresa."),
   });
-  function close(o: boolean) { if (!o) { setForm(blank); setLogoFile(null); setAccess(null); setErrors({}); } onOpenChange(o); }
+  function close(o: boolean) { if (!o) { setForm(blank); setOwnerId(initialOwnerId); setOwnerMode(initialOwnerId ? "existing" : "new"); setLogoFile(null); setAccess(null); setErrors({}); } onOpenChange(o); }
   function submit(e: React.FormEvent) {
     e.preventDefault();
     const c = companySchema.safeParse({ city: form.city, state: form.state, address: form.address, name: form.name, slug: form.slug, plan: form.plan, monthlyFee: form.monthlyFee.replace(",", ".") });
     const o = ownerSchema.safeParse({ fullName: form.fullName, phone: form.phone, pin: form.pin, companyId: "00000000-0000-4000-8000-000000000000" });
-    const issues = [...(c.success ? [] : c.error.issues), ...(o.success ? [] : o.error.issues)];
+    if (ownerMode === "existing" && !ownerId) { toast.error("Escolha um dono existente."); return; }
+    const issues = [...(c.success ? [] : c.error.issues), ...(ownerMode === "existing" || o.success ? [] : o.error.issues)];
     if (!c.success || issues.length) { setErrors(Object.fromEntries(issues.map((i) => [String(i.path[0]), i.message]))); return; }
     setErrors({}); m.mutate({ company: c.data, owner: { fullName: form.fullName, phone: form.phone, pin: form.pin } });
   }
@@ -181,10 +196,13 @@ function NovaEmpresa({ open, onOpenChange }: { open: boolean; onOpenChange: (o: 
       </Field>
       <Field label="Mensalidade (R$)" error={errors["monthlyFee"]}><Input className="h-12 rounded-2xl" inputMode="decimal" value={form.monthlyFee} onChange={(e) => setForm({ ...form, monthlyFee: e.target.value })} /></Field>
       <p className="pt-2 font-extrabold">Dono da loja</p>
+      <div className="grid grid-cols-2 gap-2"><Button type="button" variant={ownerMode === "new" ? "secondary" : "outline"} onClick={() => setOwnerMode("new")}>Novo dono</Button><Button type="button" variant={ownerMode === "existing" ? "secondary" : "outline"} onClick={() => setOwnerMode("existing")}>Dono existente</Button></div>
+      {ownerMode === "existing" ? <OwnerSearch selectedId={ownerId} onSelect={setOwnerId} /> : <>
       <Field label="Nome do dono" error={errors["fullName"]}><Input className="h-12 rounded-2xl" value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} /></Field>
       <Field label="WhatsApp" error={errors["phone"]}><Input className="h-12 rounded-2xl" inputMode="tel" placeholder="(73) 9 0000-0000" value={form.phone} onChange={(e) => setForm({ ...form, phone: maskPhone(e.target.value) })} /></Field>
       <Field label="PIN provisório (6 números)" error={errors["pin"]}><Input className="h-12 rounded-2xl" inputMode="numeric" maxLength={6} value={form.pin} onChange={(e) => setForm({ ...form, pin: e.target.value.replace(/\D/g, "").slice(0, 6) })} /></Field>
-      <Button type="submit" size="xl" className="w-full rounded-2xl" disabled={m.isPending}>{m.isPending ? "Criando..." : "Criar loja e acesso"}</Button>
+      </>}
+      <Button type="submit" size="xl" className="w-full rounded-2xl" disabled={m.isPending}>{m.isPending ? "Criando..." : ownerMode === "existing" ? "Criar loja e vincular dono" : "Criar loja e acesso"}</Button>
     </form>}</DialogContent></Dialog>;
 }
 

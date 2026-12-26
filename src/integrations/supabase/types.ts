@@ -84,6 +84,46 @@ export type Database = {
         }
         Relationships: []
       }
+      company_owners: {
+        Row: {
+          company_id: string
+          created_at: string
+          role: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          created_at?: string
+          role?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          role?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_owners_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "company_owners_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       customer_invite_codes: {
         Row: {
           code: string
@@ -926,6 +966,16 @@ export type Database = {
         Returns: undefined
       }
       aceitar_indicacao: { Args: { _code: string }; Returns: string }
+      admin_buscar_donos: {
+        Args: { _query?: string }
+        Returns: {
+          email: string
+          full_name: string
+          phone: string
+          unit_count: number
+          user_id: string
+        }[]
+      }
       admin_criar_empresa: {
         Args: {
           _monthly_fee: number
@@ -954,6 +1004,10 @@ export type Database = {
         Returns: undefined
       }
       admin_excluir_empresa: { Args: { _id: string }; Returns: undefined }
+      admin_vincular_dono: {
+        Args: { _company_id: string; _user_id: string }
+        Returns: undefined
+      }
       aprovar_foto: { Args: { _submission_id: string }; Returns: number }
       ativar_premio: {
         Args: { _active: boolean; _reward_id: string }

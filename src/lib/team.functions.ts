@@ -1,20 +1,21 @@
+import { z } from "zod";
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { staffSchema } from "./plans";
 import { phoneToEmail } from "./cadastro";
 
-type Sb = { from: (t: "user_roles") => any };
-/** Só o dono da loja gerencia a equipe; a loja vem do cargo protegido dele. */
-async function ownerCompany(supabase: Sb, userId: string): Promise<string> {
-  const { data } = await supabase.from("user_roles").select("role, company_id").eq("user_id", userId).maybeSingle();
-  if (!data || data.role !== "dono" || !data.company_id) throw new Error("Somente o dono da loja pode fazer isso.");
-  return data.company_id;
+type Sb = { rpc: (name: "is_owner_of", args: { _company: string }) => PromiseLike<{ data: boolean | null; error: unknown }> };
+async function ownerCompany(supabase: Sb, companyId: string): Promise<string> {
+  const { data, error } = await supabase.rpc("is_owner_of", { _company: companyId });
+  if (error || !data) throw new Error("Somente o dono da unidade pode fazer isso.");
+  return companyId;
 }
 
 export const listStaff = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
-    const companyId = await ownerCompany(context.supabase, context.userId);
+  .inputValidator((input: unknown) => z.object({ companyId: z.string().uuid() }).parse(input))
+  .handler(async ({ data, context }) => {
+    const companyId = await ownerCompany(context.supabase, data.companyId);
     const { data: roles, error } = await context.supabase.from("user_roles").select("user_id, created_at")
       .eq("company_id", companyId).eq("role", "funcionario").order("created_at");
     if (error) throw new Error("Não conseguimos carregar a equipe.");
@@ -28,9 +29,9 @@ export const listStaff = createServerFn({ method: "GET" })
 
 export const createStaff = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => staffSchema.parse(input))
+  .inputValidator((input: unknown) => staffSchema.extend({ companyId: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
-    const companyId = await ownerCompany(context.supabase, context.userId);
+    const companyId = await ownerCompany(context.supabase, data.companyId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: existing } = await supabaseAdmin.from("profiles").select("id").eq("phone", data.phone).maybeSingle();
     if (existing) return { ok: false, message: "Esse WhatsApp já tem conta no Voltei." };
