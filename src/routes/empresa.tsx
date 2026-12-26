@@ -13,7 +13,7 @@ import { OwnerBusinessProvider, OwnerUnitSelector } from "@/components/OwnerBusi
 
 export const Route = createFileRoute("/empresa")({
   ssr: false,
-  beforeLoad: async ({ context }) => {
+  beforeLoad: async () => {
     const info = await getSessionInfo();
     if (!info) throw redirect({ to: "/entrar" });
     if (info.role !== "dono") throw redirect({ to: homeFor(info.role) });
@@ -32,7 +32,11 @@ function Layout() {
   useEffect(() => {
     const channel = supabase
       .channel(`empresa-${companyId}-${Math.random().toString(36).slice(2)}`)
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "redemptions", filter: `company_id=eq.${companyId}` },
+        () => qc.invalidateQueries({ queryKey: ["empresa"] }))
       .on("postgres_changes", { event: "UPDATE", schema: "public", table: "redemptions", filter: `company_id=eq.${companyId}` },
+        () => qc.invalidateQueries({ queryKey: ["empresa"] }))
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "photo_submissions", filter: `company_id=eq.${companyId}` },
         () => qc.invalidateQueries({ queryKey: ["empresa"] }))
       .on("postgres_changes", { event: "UPDATE", schema: "public", table: "photo_submissions", filter: `company_id=eq.${companyId}` },
         () => qc.invalidateQueries({ queryKey: ["empresa"] }))

@@ -1,8 +1,9 @@
 # Múltiplas unidades por dono
-- [ ] Vínculos protegidos, migração dos donos atuais e autorização por unidade.
-- [ ] Busca e vínculo pelo administrador, cadastro e contagem de unidades.
-- [ ] Seleção validada da unidade, equipe, caixa e avisos isolados.
-- [ ] Testes unitários, suíte Vitest e conferência disponível no navegador.
+- [x] Vínculos protegidos, migração dos dois donos atuais e autorização por unidade; sem acesso anônimo ou escrita direta.
+- [x] Busca e vínculo pelo administrador, cadastro e contagem de unidades.
+- [x] Seleção validada da unidade, equipe, caixa e avisos isolados; formulários remontados ao trocar.
+- [x] 217 testes aprovados, incluindo seleção, vínculo e avisos isolados; páginas protegidas verificadas no navegador.
+- [ ] Conferir seleção e vínculo nas telas com login real: este Supabase externo não disponibiliza sessão de teste; 82 testes de integração ficaram sem execução.
 
 # Revisão de segurança
 ## Correção dos 41 avisos antigos

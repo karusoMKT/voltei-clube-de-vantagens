@@ -35,6 +35,8 @@ function Layout() {
   useEffect(() => {
     const channel = supabase
       .channel(`caixa-${companyId}-${Math.random().toString(36).slice(2)}`)
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "redemptions", filter: `company_id=eq.${companyId}` },
+        () => qc.invalidateQueries({ queryKey: ["empresa"] }))
       .on("postgres_changes", { event: "UPDATE", schema: "public", table: "redemptions", filter: `company_id=eq.${companyId}` },
         () => qc.invalidateQueries({ queryKey: ["empresa"] }))
       .subscribe();
