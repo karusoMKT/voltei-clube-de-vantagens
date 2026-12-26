@@ -53,6 +53,7 @@ export const companySchema = z.object({
     .refine((v) => /^[a-z0-9]+(-[a-z0-9]+)*$/.test(v), "Use letras minúsculas, números e hífen."),
   plan: z.enum(["basic", "premium"]),
   monthlyFee: z.coerce.number().min(0, "Mensalidade inválida.").max(100000, "Mensalidade inválida."),
+  billingType: z.enum(["primary", "additional"]).default("primary"),
 });
 
 export const ownerSchema = z.object({

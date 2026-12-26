@@ -104,3 +104,8 @@
 - [x] Mostrar SQL e aplicar bloqueio de helper interno e permissões mínimas da pesquisa, preservando RPCs autorizadas.
 - [x] Validar 9 invariantes no banco: RLS, search_path, bloqueios, leitura da pesquisa e prints privados; suíte com 48 aprovados e 43 testes reais ignorados por falta de tokens.
 - [ ] Proteção de senhas vazadas: depende de configuração no Supabase externo e compatibilidade com PIN de 6 dígitos.
+
+## Administração agrupada por dono e cobrança por unidade
+- [x] Campo de tipo de cobrança (principal/adicional), marcação automática ao vincular loja a dono que já tem loja e ajuste pelo admin.
+- [x] Cards por dono com unidades, subtotal, etiquetas e ações compactas; MRR e contagem de planos atualizados.
+- [x] Testes: 226 aprovados; tela com login de administrador não conferida (sem sessão do Supabase externo no ambiente).

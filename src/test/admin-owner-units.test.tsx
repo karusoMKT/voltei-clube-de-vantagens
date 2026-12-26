@@ -22,19 +22,14 @@ describe("vínculo administrativo de lojas", () => {
     await waitFor(() => expect(close).toHaveBeenCalledOnce());
   });
   it("só oferece unidades ainda não vinculadas ao perfil", async () => {
-    mount(<AddOwnerUnit owner={owner} companies={companies} onClose={vi.fn()} onNew={vi.fn()} />);
+    mount(<AddOwnerUnit owner={owner} companies={companies} onClose={vi.fn()} />);
     expect(screen.queryByRole("button", { name: /Loja A/ })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Loja B · Itabuna" }));
     await waitFor(() => expect(link).toHaveBeenCalledWith({ data: { userId: "owner-1", companyId: "b" } }));
   });
-  it("permite cadastrar nova loja para o perfil já escolhido", () => {
-    const onNew = vi.fn(); mount(<AddOwnerUnit owner={owner} companies={companies} onClose={vi.fn()} onNew={onNew} />);
-    fireEvent.click(screen.getByRole("button", { name: "Cadastrar nova loja para este dono" }));
-    expect(onNew).toHaveBeenCalledOnce();
-  });
   it("mantém a tela aberta quando o banco recusa o vínculo", async () => {
     link.mockRejectedValue(new Error("Somente o admin pode vincular lojas."));
-    const close = vi.fn(); mount(<AddOwnerUnit owner={owner} companies={companies} onClose={close} onNew={vi.fn()} />);
+    const close = vi.fn(); mount(<AddOwnerUnit owner={owner} companies={companies} onClose={close} />);
     fireEvent.click(screen.getByRole("button", { name: "Loja B · Itabuna" }));
     await waitFor(() => expect(link).toHaveBeenCalledOnce());
     expect(close).not.toHaveBeenCalled();

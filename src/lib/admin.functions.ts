@@ -17,9 +17,9 @@ export const listCompanies = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     await assertAdmin(context);
-    const { data, error } = await context.supabase.from("companies").select("id,name,slug,plan,active,monthly_fee,logo_url,city,state,address").order("created_at", { ascending: false });
+    const { data, error } = await context.supabase.from("companies").select("id,name,slug,plan,active,monthly_fee,billing_type,logo_url,city,state,address").order("created_at", { ascending: false });
     if (error) throw new Error("Não conseguimos carregar as empresas.");
-    const { data: owners, error: ownerError } = await context.supabase.from("company_owners").select("user_id,company_id,profiles(full_name)");
+    const { data: owners, error: ownerError } = await context.supabase.from("company_owners").select("user_id,company_id,profiles(full_name)").order("created_at");
     if (ownerError) throw new Error("Não conseguimos carregar os vínculos dos donos.");
     const counts = new Map<string, number>();
     for (const owner of owners ?? []) counts.set(owner.user_id, (counts.get(owner.user_id) ?? 0) + 1);
@@ -73,6 +73,7 @@ export const updateCompany = createServerFn({ method: "POST" })
     await assertAdmin(context);
     const { error } = await context.supabase.rpc("admin_editar_empresa", { _id: data.id, _name: data.name, _slug: data.slug, _plan: data.plan, _monthly_fee: data.monthlyFee, _city: data.city, _logo_url: data.logoUrl ?? "", _active: data.active, _address: data.address });
     if (!error) { const r = await context.supabase.rpc("admin_definir_estado", { _id: data.id, _state: data.state }); if (r.error) throw new Error(r.error.message); }
+    if (!error) { const r = await context.supabase.rpc("admin_definir_cobranca", { _id: data.id, _billing_type: data.billingType }); if (r.error) throw new Error(r.error.message); }
     if (error) throw new Error(error.message);
     // Loja nova ativa na cidade: entrega o aviso também no celular dos clientes.
     const { dispatchPendingPush } = await import("./push.server");

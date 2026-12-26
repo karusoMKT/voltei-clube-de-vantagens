@@ -23,7 +23,7 @@ export function OwnerSearch({ selectedId, onSelect }: { selectedId: string; onSe
 function useOwnerLink(onClose: () => void) {
   const link = useServerFn(linkOwner);
   const qc = useQueryClient();
-  return useMutation({ mutationFn: (input: { userId: string; companyId: string }) => link({ data: input }), onSuccess: () => { void qc.invalidateQueries({ queryKey: ["admin"] }); toast.success("Unidade vinculada ao dono!"); onClose(); }, onError: (e) => toast.error(e.message) });
+  return useMutation({ mutationFn: (input: { userId: string; companyId: string }) => link({ data: input }), onSuccess: () => { void qc.invalidateQueries({ queryKey: ["admin"] }); toast.success("Unidade vinculada. Confira o valor mensal dela em Editar."); onClose(); }, onError: (e) => toast.error(e.message) });
 }
 export function LinkExistingOwner({ companyId, companyName, onClose }: { companyId: string; companyName: string; onClose: () => void }) {
   const [userId, setUserId] = useState("");
@@ -34,14 +34,13 @@ export function LinkExistingOwner({ companyId, companyName, onClose }: { company
     <Button disabled={!userId || mutation.isPending} onClick={() => mutation.mutate({ userId, companyId })} className="min-h-12 rounded-2xl">{mutation.isPending ? "Vinculando…" : "Vincular unidade"}</Button>
   </DialogContent></Dialog>;
 }
-export function AddOwnerUnit({ owner, companies, onClose, onNew }: {
-  owner: { userId: string; name: string }; companies: { id: string; name: string; city: string | null; owners: { userId: string }[] }[]; onClose: () => void; onNew: () => void;
+export function AddOwnerUnit({ owner, companies, onClose }: {
+  owner: { userId: string; name: string }; companies: { id: string; name: string; city: string | null; owners: { userId: string }[] }[]; onClose: () => void;
 }) {
   const mutation = useOwnerLink(onClose);
   const available = companies.filter((c) => !c.owners.some((o) => o.userId === owner.userId));
-  return <Dialog open onOpenChange={(open) => { if (!open && !mutation.isPending) onClose(); }}><DialogContent className="rounded-3xl"><DialogHeader><DialogTitle>Adicionar unidade · {owner.name}</DialogTitle></DialogHeader>
-    <Button variant="secondary" onClick={onNew} disabled={mutation.isPending} className="min-h-12 rounded-2xl">Cadastrar nova loja para este dono</Button>
-    <p className="text-sm text-muted-foreground">Ou vincule uma loja já cadastrada:</p>
+  return <Dialog open onOpenChange={(open) => { if (!open && !mutation.isPending) onClose(); }}><DialogContent className="rounded-3xl"><DialogHeader><DialogTitle>Vincular loja existente · {owner.name}</DialogTitle></DialogHeader>
+    <p className="text-sm text-muted-foreground">Se o dono já tem outra loja, esta entra como unidade adicional e paga só a taxa de manutenção.</p>
     <div className="max-h-60 space-y-2 overflow-y-auto">{available.length ? available.map((c) => <Button key={c.id} variant="outline" className="min-h-12 w-full whitespace-normal rounded-2xl" disabled={mutation.isPending} onClick={() => mutation.mutate({ userId: owner.userId, companyId: c.id })}>{c.name}{c.city ? ` · ${c.city}` : ""}</Button>) : <p>Nenhuma outra loja disponível.</p>}</div>
   </DialogContent></Dialog>;
 }

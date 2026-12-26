@@ -1,6 +1,7 @@
 import { OwnerSearch, LinkExistingOwner, AddOwnerUnit } from "@/components/AdminOwnerUnits";
 import { UFS } from "@/lib/cities";
-import { CompanyLogo } from "@/components/CompanyLogo";
+import { AdminAccounts, type AdminCompany } from "@/components/AdminAccounts";
+import { BILLING_LABEL, billingType, planCounts, type BillingType } from "@/lib/admin-accounts";
 import { CompanyLogoInput } from "@/components/CompanyLogoInput";
 import { Switch } from "@/components/ui/switch";
 import { useState } from "react";
@@ -8,7 +9,7 @@ import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Plus, UserPlus, Pencil, Trash2 } from "lucide-react";
+import { Plus } from "lucide-react";
 import { AreaHeader, PageTitle } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,7 +21,7 @@ import { signOutAndLeave } from "@/lib/logout";
 import { getSessionInfo, homeFor } from "@/lib/session";
 import { maskPhone, accessWhatsappLink } from "@/lib/cadastro";
 import { AccessSuccess, type AccessData } from "@/components/AccessSuccess";
-import { PLANS, type PlanId, normalizePlan, editablePlan, planLabel, mrr, brl, companySchema, ownerSchema, slugTyping } from "@/lib/plans";
+import { PLANS, type PlanId, editablePlan, mrr, brl, companySchema, ownerSchema, slugTyping } from "@/lib/plans";
 import { listCompanies, createCompany, createOwner, updateCompany, uploadCompanyLogo, deleteCompany, linkOwner } from "@/lib/admin.functions";
 
 export const Route = createFileRoute("/admin")({
@@ -43,7 +44,7 @@ export const Route = createFileRoute("/admin")({
   component: Admin,
 });
 
-type Company = { id: string; name: string; slug: string; plan: string; active: boolean; monthly_fee: number; hasOwner: boolean; owners: { userId: string; name: string; unitCount: number }[]; logo_url: string | null; city: string | null; state: string | null; address: string | null };
+type Company = AdminCompany;
 
 function Admin() {
   const fetchCompanies = useServerFn(listCompanies);
@@ -57,6 +58,7 @@ function Admin() {
   const [addingUnit, setAddingUnit] = useState<{ userId: string; name: string } | null>(null);
   const [newOwnerId, setNewOwnerId] = useState("");
   const [removing, setRemoving] = useState<Company | null>(null);
+  const counts = planCounts(data ?? []);
   const removeFn = useServerFn(deleteCompany);
   const removal = useMutation({
     mutationFn: (id: string) => removeFn({ data: { id } }),
@@ -76,30 +78,16 @@ function Admin() {
             <div className="mt-4 grid grid-cols-2 gap-2">
               {(Object.keys(PLANS) as PlanId[]).map((p) => (
                 <div key={p} className="rounded-2xl bg-primary-foreground/15 p-3 text-center">
-                  <p className="text-2xl font-extrabold">{data.filter((c) => c.active && normalizePlan(c.plan) === p).length}</p>
+                  <p className="text-2xl font-extrabold">{counts[p]}</p>
                   <p className="text-xs font-bold">{PLANS[p].label}</p>
                 </div>
               ))}
             </div>
+            {counts.additional > 0 && <p className="mt-3 text-center text-xs font-bold opacity-90">+ {counts.additional} {counts.additional === 1 ? "unidade adicional" : "unidades adicionais"}</p>}
           </section>
           <Button size="xl" className="w-full rounded-2xl" onClick={() => setNewOpen(true)}><Plus />Nova empresa</Button>
-          {!data.length ? <Empty>Nenhuma empresa ainda.</Empty> : <ul className="space-y-3">{data.map((c) => (
-            <li key={c.id} className="rounded-3xl border border-border bg-card p-4">
-              <div className="flex items-start justify-between gap-2">
-                <CompanyLogo name={c.name} url={c.logo_url} /><div className="min-w-0 flex-1"><h3 className="break-words text-lg font-extrabold">{c.name}</h3><p className="text-sm text-muted-foreground">{[c.address, [c.city, c.state].filter(Boolean).join("/")].filter(Boolean).join(" · ") || `/${c.slug}`}</p></div>
-                <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-extrabold ${c.active ? "bg-accent text-primary" : "bg-muted text-muted-foreground"}`}>{c.active ? "Ativa" : "Inativa"}</span>
-              </div>
-              <div className="mt-3 flex items-center justify-between text-sm"><span className="rounded-full bg-secondary px-3 py-1 font-bold">{planLabel(c.plan)}</span><span className="font-extrabold">{brl(c.monthly_fee)}/mês</span></div>
-              <div className="mt-3 grid grid-cols-2 gap-2">
-                <Button variant="outline" size="xl" className="rounded-2xl" onClick={() => setEditing(c)} aria-label={`Editar ${c.name}`}><Pencil />Editar</Button>
-                <Button variant="outline" size="xl" className="rounded-2xl border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive" onClick={() => setRemoving(c)} aria-label={`Excluir ${c.name}`}><Trash2 />Excluir</Button>
-              </div>
-              {c.owners.map((o) => <div key={o.userId} className="mt-3 text-sm"><p className="font-bold">{o.name} · {o.unitCount} {o.unitCount === 1 ? "unidade" : "unidades"}</p><Button variant="link" className="h-auto whitespace-normal px-0 text-left" onClick={() => setAddingUnit(o)}>Adicionar outra loja a este perfil</Button></div>)}
-              <Button variant="outline" className="mt-3 w-full rounded-2xl" onClick={() => setLinking(c)}>Vincular dono existente</Button>
-              {c.hasOwner ? null
-                : <Button variant="secondary" size="xl" className="mt-3 w-full rounded-2xl" onClick={() => setOwnerFor(c)}><UserPlus />Criar acesso do dono</Button>}
-            </li>
-          ))}</ul>}
+          {!data.length ? <Empty>Nenhuma empresa ainda.</Empty> : <AdminAccounts companies={data} onEdit={setEditing} onRemove={setRemoving}
+            onAddUnit={(owner) => { setNewOwnerId(owner.userId); setNewOpen(true); }} onLinkStore={setAddingUnit} onCreateOwner={setOwnerFor} onLinkOwner={setLinking} />}
         </>}
       </div>
       {editing && <EditarEmpresa key={editing.id} company={editing} onClose={() => setEditing(null)} />}
@@ -117,7 +105,7 @@ function Admin() {
       </AlertDialog>
       <NovaEmpresa key={newOwnerId} initialOwnerId={newOwnerId} open={newOpen} onOpenChange={(open) => { setNewOpen(open); if (!open) setNewOwnerId(""); }} />
       {linking && <LinkExistingOwner companyId={linking.id} companyName={linking.name} onClose={() => setLinking(null)} />}
-      {addingUnit && <AddOwnerUnit owner={addingUnit} companies={data ?? []} onClose={() => setAddingUnit(null)} onNew={() => { setNewOwnerId(addingUnit.userId); setAddingUnit(null); setNewOpen(true); }} />}
+      {addingUnit && <AddOwnerUnit owner={addingUnit} companies={data ?? []} onClose={() => setAddingUnit(null)} />}
       <CriarDono company={ownerFor} onClose={() => setOwnerFor(null)} />
     </div>
   );
@@ -138,10 +126,13 @@ function NovaEmpresa({ initialOwnerId, open, onOpenChange }: { initialOwnerId: s
   const update = useServerFn(updateCompany);
   const remove = useServerFn(deleteCompany);
   const [logoFile, setLogoFile] = useState<File | null>(null);
-  const blank = { city: "", state: "BA", address: "", name: "", slug: "", plan: "basic" as PlanId, monthlyFee: String(PLANS.basic.fee), fullName: "", phone: "", pin: "" };
+  const blank = { city: "", state: "BA", address: "", name: "", slug: "", plan: "basic" as PlanId, monthlyFee: initialOwnerId ? "" : String(PLANS.basic.fee), fullName: "", phone: "", pin: "" };
   const [form, setForm] = useState(blank);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [access, setAccess] = useState<AccessData | null>(null);
+  // Dono que já tem loja: a nova unidade paga só a taxa de manutenção.
+  const additional = ownerMode === "existing";
+  function chooseOwnerMode(mode: "new" | "existing") { if (mode === ownerMode) return; setOwnerMode(mode); setForm({ ...form, monthlyFee: mode === "existing" ? "" : String(PLANS[form.plan].fee) }); }
   const m = useMutation({
     mutationFn: async (input: { company: unknown; owner: { fullName: string; phone: string; pin: string } }) => {
       const c = await save({ data: input.company });
@@ -174,11 +165,12 @@ function NovaEmpresa({ initialOwnerId, open, onOpenChange }: { initialOwnerId: s
     const c = companySchema.safeParse({ city: form.city, state: form.state, address: form.address, name: form.name, slug: form.slug, plan: form.plan, monthlyFee: form.monthlyFee.replace(",", ".") });
     const o = ownerSchema.safeParse({ fullName: form.fullName, phone: form.phone, pin: form.pin, companyId: "00000000-0000-4000-8000-000000000000" });
     if (ownerMode === "existing" && !ownerId) { toast.error("Escolha um dono existente."); return; }
+    if (additional && !form.monthlyFee.trim()) { setErrors({ monthlyFee: "Informe a taxa de manutenção mensal." }); return; }
     const issues = [...(c.success ? [] : c.error.issues), ...(ownerMode === "existing" || o.success ? [] : o.error.issues)];
     if (!c.success || issues.length) { setErrors(Object.fromEntries(issues.map((i) => [String(i.path[0]), i.message]))); return; }
     setErrors({}); m.mutate({ company: c.data, owner: { fullName: form.fullName, phone: form.phone, pin: form.pin } });
   }
-  return <Dialog open={open} onOpenChange={close}><DialogContent className="max-h-[90vh] overflow-y-auto rounded-3xl"><DialogHeader><DialogTitle>Nova empresa</DialogTitle></DialogHeader>
+  return <Dialog open={open} onOpenChange={close}><DialogContent className="max-h-[90vh] overflow-y-auto rounded-3xl"><DialogHeader><DialogTitle>{initialOwnerId ? "Nova unidade" : "Nova empresa"}</DialogTitle></DialogHeader>
     {access ? <AccessSuccess data={access} onClose={() => close(false)} /> :
     <form onSubmit={submit} className="space-y-4">
       <Field label="Nome da loja" error={errors["name"]}><Input className="h-12 rounded-2xl" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></Field>
@@ -189,20 +181,21 @@ function NovaEmpresa({ initialOwnerId, open, onOpenChange }: { initialOwnerId: s
       <Field label="Estado (UF)" error={errors["state"]}><select aria-label="Estado" className="h-12 w-full rounded-2xl border border-input bg-card px-3" value={form.state} onChange={(e) => setForm({ ...form, state: e.target.value })}><option value="">Selecione</option>{UFS.map((u) => <option key={u} value={u}>{u}</option>)}</select></Field>
       <Field label="Plano">
         <div className="grid gap-2">{(Object.keys(PLANS) as PlanId[]).map((p) => (
-          <Button variant="outline" type="button" key={p} onClick={() => setForm({ ...form, plan: p, monthlyFee: String(PLANS[p].fee) })}
+          <Button variant="outline" type="button" key={p} onClick={() => setForm({ ...form, plan: p, monthlyFee: additional ? form.monthlyFee : String(PLANS[p].fee) })}
             className={`h-auto flex-col items-start whitespace-normal rounded-2xl border p-3 text-left ${form.plan === p ? "border-primary bg-accent" : "border-border bg-card"}`}>
             <span className="font-extrabold">{PLANS[p].label} · {brl(PLANS[p].fee)}</span><span className="block text-xs text-muted-foreground">{PLANS[p].features}</span>
           </Button>))}</div>
       </Field>
-      <Field label="Mensalidade (R$)" error={errors["monthlyFee"]}><Input className="h-12 rounded-2xl" inputMode="decimal" value={form.monthlyFee} onChange={(e) => setForm({ ...form, monthlyFee: e.target.value })} /></Field>
+      <Field label={additional ? "Taxa de manutenção mensal (R$)" : "Mensalidade (R$)"} error={errors["monthlyFee"]}><Input aria-label={additional ? "Taxa de manutenção mensal (R$)" : "Mensalidade (R$)"} className="h-12 rounded-2xl" inputMode="decimal" value={form.monthlyFee} onChange={(e) => setForm({ ...form, monthlyFee: e.target.value })} /></Field>
+      {additional && <p className="text-sm text-muted-foreground">Dono que já tem loja: esta unidade entra como adicional e paga só esta taxa, não o plano cheio.</p>}
       <p className="pt-2 font-extrabold">Dono da loja</p>
-      <div className="grid grid-cols-2 gap-2"><Button type="button" variant={ownerMode === "new" ? "secondary" : "outline"} onClick={() => setOwnerMode("new")}>Novo dono</Button><Button type="button" variant={ownerMode === "existing" ? "secondary" : "outline"} onClick={() => setOwnerMode("existing")}>Dono existente</Button></div>
+      <div className="grid grid-cols-2 gap-2"><Button type="button" variant={ownerMode === "new" ? "secondary" : "outline"} onClick={() => chooseOwnerMode("new")}>Novo dono</Button><Button type="button" variant={ownerMode === "existing" ? "secondary" : "outline"} onClick={() => chooseOwnerMode("existing")}>Dono existente</Button></div>
       {ownerMode === "existing" ? <OwnerSearch selectedId={ownerId} onSelect={setOwnerId} /> : <>
       <Field label="Nome do dono" error={errors["fullName"]}><Input className="h-12 rounded-2xl" value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} /></Field>
       <Field label="WhatsApp" error={errors["phone"]}><Input className="h-12 rounded-2xl" inputMode="tel" placeholder="(73) 9 0000-0000" value={form.phone} onChange={(e) => setForm({ ...form, phone: maskPhone(e.target.value) })} /></Field>
       <Field label="PIN provisório (6 números)" error={errors["pin"]}><Input className="h-12 rounded-2xl" inputMode="numeric" maxLength={6} value={form.pin} onChange={(e) => setForm({ ...form, pin: e.target.value.replace(/\D/g, "").slice(0, 6) })} /></Field>
       </>}
-      <Button type="submit" size="xl" className="w-full rounded-2xl" disabled={m.isPending}>{m.isPending ? "Criando..." : ownerMode === "existing" ? "Criar loja e vincular dono" : "Criar loja e acesso"}</Button>
+      <Button type="submit" size="xl" className="w-full rounded-2xl" disabled={m.isPending}>{m.isPending ? "Criando..." : ownerMode === "existing" ? "Criar unidade e vincular dono" : "Criar loja e acesso"}</Button>
     </form>}</DialogContent></Dialog>;
 }
 
@@ -244,7 +237,8 @@ function EditarEmpresa({ company, onClose }: { company: Company; onClose: () => 
   const save = useServerFn(updateCompany);
   const upload = useServerFn(uploadCompanyLogo);
   const [file, setFile] = useState<File | null>(null);
-  const [form, setForm] = useState({ name: company.name, slug: company.slug, city: company.city ?? "", state: company.state ?? "", address: company.address ?? "", plan: editablePlan(company.plan), monthlyFee: String(company.plan === "pro" ? PLANS.premium.fee : company.monthly_fee), active: company.active });
+  const [form, setForm] = useState({ name: company.name, slug: company.slug, city: company.city ?? "", state: company.state ?? "", address: company.address ?? "", plan: editablePlan(company.plan), monthlyFee: String(company.plan === "pro" ? PLANS.premium.fee : company.monthly_fee), billingType: billingType(company.billing_type), active: company.active });
+  const additional = form.billingType === "additional";
   const [errors, setErrors] = useState<Record<string, string>>({});
   const mutation = useMutation({ mutationFn: async () => {
     const parsed = companySchema.parse({ ...form, monthlyFee: form.monthlyFee.replace(",", ".") });
@@ -261,8 +255,9 @@ function EditarEmpresa({ company, onClose }: { company: Company; onClose: () => 
       <Field label="Endereço da loja" error={errors["address"]}><Input aria-label="Endereço da loja" className="h-12 rounded-2xl" placeholder="Av. Ubaitaba, 1161" value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} /></Field>
       <Field label="Cidade" error={errors["city"]}><Input aria-label="Cidade" className="h-12 rounded-2xl" value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} /></Field>
       <Field label="Estado (UF)" error={errors["state"]}><select aria-label="Estado" className="h-12 w-full rounded-2xl border border-input bg-card px-3" value={form.state} onChange={(e) => setForm({ ...form, state: e.target.value })}><option value="">Selecione</option>{UFS.map((u) => <option key={u} value={u}>{u}</option>)}</select></Field>
-      <Field label="Plano"><select aria-label="Plano" className="h-12 w-full rounded-2xl border border-border bg-card px-3" value={form.plan} onChange={(e) => { const plan = editablePlan(e.target.value); setForm({ ...form, plan, monthlyFee: String(PLANS[plan].fee) }); }}>{(Object.keys(PLANS) as PlanId[]).map((p) => <option key={p} value={p}>{PLANS[p].label} · {brl(PLANS[p].fee)}</option>)}</select></Field>
-      <Field label="Mensalidade (R$)" error={errors["monthlyFee"]}><Input className="h-12 rounded-2xl" inputMode="decimal" value={form.monthlyFee} onChange={(e) => setForm({ ...form, monthlyFee: e.target.value })} /></Field>
+      <Field label="Plano"><select aria-label="Plano" className="h-12 w-full rounded-2xl border border-border bg-card px-3" value={form.plan} onChange={(e) => { const plan = editablePlan(e.target.value); setForm({ ...form, plan, monthlyFee: additional ? form.monthlyFee : String(PLANS[plan].fee) }); }}>{(Object.keys(PLANS) as PlanId[]).map((p) => <option key={p} value={p}>{PLANS[p].label} · {brl(PLANS[p].fee)}</option>)}</select></Field>
+      <Field label="Tipo de cobrança"><select aria-label="Tipo de cobrança" className="h-12 w-full rounded-2xl border border-border bg-card px-3" value={form.billingType} onChange={(e) => setForm({ ...form, billingType: billingType(e.target.value) })}>{(Object.keys(BILLING_LABEL) as BillingType[]).map((t) => <option key={t} value={t}>{BILLING_LABEL[t]}{t === "primary" ? " · plano cheio" : " · taxa de manutenção"}</option>)}</select></Field>
+      <Field label={additional ? "Taxa de manutenção mensal (R$)" : "Mensalidade (R$)"} error={errors["monthlyFee"]}><Input aria-label={additional ? "Taxa de manutenção mensal (R$)" : "Mensalidade (R$)"} className="h-12 rounded-2xl" inputMode="decimal" value={form.monthlyFee} onChange={(e) => setForm({ ...form, monthlyFee: e.target.value })} /></Field>
       <div className="flex min-h-12 items-center justify-between"><Label htmlFor="company-active">Empresa ativa</Label><Switch id="company-active" checked={form.active} onCheckedChange={(active) => setForm({ ...form, active })} /></div>
       <Button type="submit" size="xl" className="w-full rounded-2xl" disabled={mutation.isPending}>{mutation.isPending ? "Salvando…" : "Salvar alterações"}</Button>
     </form>

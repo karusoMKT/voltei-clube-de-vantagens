@@ -18,6 +18,7 @@ export type Database = {
         Row: {
           active: boolean
           address: string | null
+          billing_type: string
           city: string | null
           created_at: string
           google_review_points: number
@@ -41,6 +42,7 @@ export type Database = {
         Insert: {
           active?: boolean
           address?: string | null
+          billing_type?: string
           city?: string | null
           created_at?: string
           google_review_points?: number
@@ -63,6 +65,7 @@ export type Database = {
         Update: {
           active?: boolean
           address?: string | null
+          billing_type?: string
           city?: string | null
           created_at?: string
           google_review_points?: number
@@ -984,6 +987,10 @@ export type Database = {
           _slug: string
         }
         Returns: string
+      }
+      admin_definir_cobranca: {
+        Args: { _billing_type: string; _id: string }
+        Returns: undefined
       }
       admin_definir_estado: {
         Args: { _id: string; _state: string }
