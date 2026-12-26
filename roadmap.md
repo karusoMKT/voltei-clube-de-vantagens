@@ -1,3 +1,9 @@
+# Múltiplas unidades por dono
+- [ ] Vínculos protegidos, migração dos donos atuais e autorização por unidade.
+- [ ] Busca e vínculo pelo administrador, cadastro e contagem de unidades.
+- [ ] Seleção validada da unidade, equipe, caixa e avisos isolados.
+- [ ] Testes unitários, suíte Vitest e conferência disponível no navegador.
+
 # Revisão de segurança
 ## Correção dos 41 avisos antigos
 - [x] Inventariar os 41 avisos: 39 funções privilegiadas expostas, tabela interna sem política e proteção contra senhas vazadas.
